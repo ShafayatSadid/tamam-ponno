@@ -1,8 +1,17 @@
-// This is a simple typescript function for addition
-function add(a: number, b: number): number {
-  return a + b;
-}
+import TopBar from './navBar/Topbar';
+import DesktopHeader from './navBar/DesktopHeader';
+import NavMenu from './navBar/NavMenu';
+import MobileNav from './navBar/MobileNav';
 
-// Example usage:
-const result = add(2, 3);
-console.log(result); // Output: 5
+const Navbar = () => {
+    return (
+        <div>
+            <TopBar/>
+            <DesktopHeader/>
+            <NavMenu/>
+            <MobileNav/>
+        </div>
+    );
+};
+
+export default Navbar;
