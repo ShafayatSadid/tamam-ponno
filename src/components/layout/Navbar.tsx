@@ -6,7 +6,7 @@ import MobileNav from './navBar/MobileNav';
 const Navbar = () => {
     return (
         <div>
-            <TopBar/>
+            {/* <TopBar/> */}
             <DesktopHeader/>
             <NavMenu/>
             <MobileNav/>

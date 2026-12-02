@@ -19,12 +19,12 @@ export default function MobileNav() {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-        <div className="md:hidden flex justify-between items-center px-4 py-3 bg-background border-b border-border/40">
+        <div className="md:hidden flex justify-between items-center px-4 py-3.5 bg-background border-b border-border/40">
             {/* Left: Hamburger Menu */}
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
                 <SheetTrigger
                     render={
-                        <Button variant="ghost" size="icon" className="-ml-2" />
+                        <Button variant="ghost" size="icon" className="-ml-2 hover:bg-secondary/80" />
                     }
                 >
                     <Menu className="h-6 w-6" />
@@ -36,8 +36,6 @@ export default function MobileNav() {
                     className="w-[300px] sm:w-[350px] flex flex-col p-0"
                 >
                     <SheetHeader className="p-6 border-b border-border/40 text-left">
-                        {/* Mobile Logo (Dark Mode supported) */}
-
                         <SheetTitle
                             render={
                                 <Link href="/" onClick={() => setIsOpen(false)} />
@@ -61,13 +59,13 @@ export default function MobileNav() {
                     </SheetHeader>
 
                     {/* Nav Links */}
-                    <div className="flex flex-col py-4 flex-1 overflow-y-auto">
+                    <div className="flex flex-col py-2 flex-1 overflow-y-auto">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.name}
                                 href={link.href}
                                 onClick={() => setIsOpen(false)}
-                                className="px-6 py-4 text-base font-medium text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
+                                className="px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
                             >
                                 {link.name}
                             </Link>
@@ -78,18 +76,18 @@ export default function MobileNav() {
                     <div className="p-6 border-t border-border/40 flex items-center justify-around bg-secondary/20">
                         <Button
                             variant="ghost"
-                            className="flex flex-col gap-1 h-auto py-2 text-muted-foreground hover:text-primary"
+                            className="flex flex-col gap-1.5 h-auto py-2 text-muted-foreground hover:text-primary hover:bg-transparent"
                         >
                             <User className="h-5 w-5" />
-                            <span className="text-xs">Profile</span>
+                            <span className="text-[11px] font-medium">Profile</span>
                         </Button>
                         <Button
                             variant="ghost"
-                            className="flex flex-col gap-1 h-auto py-2 text-muted-foreground hover:text-primary relative"
+                            className="flex flex-col gap-1.5 h-auto py-2 text-muted-foreground hover:text-primary hover:bg-transparent relative"
                         >
                             <ShoppingBag className="h-5 w-5" />
-                            <span className="text-xs">Cart</span>
-                            <Badge className="absolute top-1 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px]">
+                            <span className="text-[11px] font-medium">Cart</span>
+                            <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
                                 0
                             </Badge>
                         </Button>
@@ -119,12 +117,12 @@ export default function MobileNav() {
 
             {/* Right: Search & Cart Icons */}
             <div className="flex items-center gap-1 -mr-2">
-                <Button variant="ghost" size="icon" className="rounded-full">
+                <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 hover:text-primary">
                     <Search className="h-5 w-5" />
                 </Button>
-                <Button variant="ghost" size="icon" className="rounded-full relative">
+                <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-secondary/80 hover:text-primary">
                     <ShoppingBag className="h-5 w-5" />
-                    <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background">
+                    <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background shadow-sm">
                         0
                     </Badge>
                 </Button>

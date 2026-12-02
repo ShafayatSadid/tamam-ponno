@@ -22,39 +22,30 @@ type Slide = {
 const heroSlides: Slide[] = [
     {
         id: 1,
-        tag: "খাঁটি সুগন্ধি",
-        title: "সুবাসেই বলে দেবে আসলটা",
-        subtitle: "রাজশাহীর গোলাপ, আসামের উদ — খাঁটি আতরের বিশ্বস্ত ঠিকানা।",
-        cta: { label: "আতর দেখুন", href: "/products?category=attar" },
-        image: "/images/slide-1.webp",
-        imageAlt: "Traditional attar bottle",
+        tag: "নতুন কালেকশন",
+        title: "ঐতিহ্যের ছোঁয়ায় আধুনিক ফ্যাশন",
+        subtitle: "প্রিমিয়াম কোয়ালিটির জুব্বা, পাঞ্জাবি ও বোরখা। সারা দেশে ক্যাশ অন ডেলিভারি।",
+        cta: { label: "জুব্বা দেখুন", href: "/products?category=jubba" },
+        image: "/images/jubba.jpg",
+        imageAlt: "Premium Jubba Collection",
     },
     {
         id: 2,
-        tag: "প্রিমিয়াম বাখুর",
-        title: "ঘরে ছড়াক আরবের সুবাস",
-        subtitle: "খাঁটি উদ চিপস আর বাখুর — ধোঁয়ায় ভরে উঠুক আপনার ঘর।",
-        cta: { label: "বাখুর দেখুন", href: "/products?category=bakhur" },
-        image: "/images/slide-2.webp",
-        imageAlt: "Premium bakhoor and oud chips",
+        tag: "মিনিমাল বোরখা",
+        title: "শালীনতা ও আধুনিকতার নিখুঁত মেলবন্ধন",
+        subtitle: "আরামদায়ক ফেব্রিক ও এক্সক্লুসিভ ডিজাইনের বোরখা, যা আপনার ব্যক্তিত্বকে করে তুলবে অনন্য।",
+        cta: { label: "বোরখা দেখুন", href: "/products?category=borkha" },
+        image: "/images/borkha.jpg",
+        imageAlt: "Elegant Borkha Collection",
     },
     {
         id: 3,
-        tag: "হাতে বোনা",
-        title: "প্রতিটা সেলাইয়ে আলাদা যত্ন",
-        subtitle: "কারিগরের হাতে বোনা নকশি — একটাই, আর নেই।",
-        cta: { label: "নকশি দেখুন", href: "/products?category=hater-kaj" },
-        image: "/images/slide-3.webp",
-        imageAlt: "Handmade crochet and nakshi work",
-    },
-    {
-        id: 4,
-        tag: "ঘরের সাজ",
-        title: "সাধারণ ঘরও সাজে অসাধারণ",
-        subtitle: "কাঠ, পিতল, ধাতুর হাতে গড়া শোপিসে বদলে যাক ঘরের চেহারা।",
-        cta: { label: "শোপিস দেখুন", href: "/products?category=showpiece" },
-        image: "/images/slide-4.webp",
-        imageAlt: "Aesthetic handcrafted showpiece",
+        tag: "প্রিমিয়াম পাঞ্জাবি",
+        title: "আভিজাত্যের ছোঁয়ায় নতুন পাঞ্জাবি ২০২৬",
+        subtitle: "দীর্ঘস্থায়ী ফেব্রিক আর নিখুঁত ফিটিং—প্রতিটি পাঞ্জাবি তৈরি আপনার বিশেষ দিনের জন্য।",
+        cta: { label: "পাঞ্জাবি দেখুন", href: "/products?category=panjabi" },
+        image: "/images/panjabi.jpg",
+        imageAlt: "New Panjabi Collection",
     },
 ];
 
@@ -131,7 +122,7 @@ const Hero = () => {
                                 <div className="relative h-full max-w-7xl mx-auto px-5 md:px-10 pt-10 pb-16 md:py-24 flex flex-col justify-end md:justify-center text-center md:text-left">
                                     <div className="max-w-xl">
                                         {/* Tag */}
-                                        <span className="inline-block font-accent text-[10px] md:text-xs tracking-[0.2em] md:tracking-[0.25em] uppercase text-[#E5C177] mb-3 md:mb-5 border-b border-current pb-1">
+                                        <span className="inline-block font-accent text-[10px] md:text-xs tracking-[0.2em] md:tracking-[0.25em] uppercase text-accent mb-3 md:mb-5 border-b border-current pb-1">
                                             {slide.tag}
                                         </span>
 
@@ -148,7 +139,7 @@ const Hero = () => {
                                         {/* CTA */}
                                         <Link href={slide.cta.href}>
                                             <Button
-                                                className="bg-[#C9A24B] hover:bg-[#B08F3E] text-[#2B1B12] font-heading font-bold text-sm md:text-base px-5 md:px-7 py-2.5 md:py-3 h-auto rounded-full shadow-lg transition-all duration-200 hover:scale-[1.03]"
+                                                className="bg-accent hover:bg-accent/90 text-accent-foreground font-heading font-bold text-sm md:text-base px-5 md:px-7 py-2.5 md:py-3 h-auto rounded-full shadow-lg transition-all duration-200 hover:scale-[1.03]"
                                             >
                                                 {slide.cta.label}
                                             </Button>
@@ -186,7 +177,7 @@ const Hero = () => {
                         aria-label={`Go to slide ${index + 1}`}
                         className={`rounded-full transition-all duration-300 ${
                             index === selectedIndex
-                                ? "w-8 h-2 bg-[#C9A24B]"
+                                ? "w-8 h-2 bg-accent"
                                 : "w-2 h-2 bg-white/40 hover:bg-white/70"
                         }`}
                     />
