@@ -1,10 +1,11 @@
+// src/components/product/ProductFilters.tsx
 "use client";
 
 import { useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { SlidersHorizontal, X } from "lucide-react";
 
 const categories = [
@@ -26,7 +27,6 @@ export default function ProductFilters({ isMobile = false }: { isMobile?: boolea
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // সরাসরি URL থেকে ভ্যালু রিড করা হচ্ছে
   const currentCategory = searchParams.get("category") || "";
   const currentMin = searchParams.get("minPrice") || "";
   const currentMax = searchParams.get("maxPrice") || "";
@@ -40,7 +40,7 @@ export default function ProductFilters({ isMobile = false }: { isMobile?: boolea
         params.set(k, String(v));
       }
     });
-    params.delete("page"); // ফিল্টার চেঞ্জ হলে পেজ ১-এ ফিরবে
+    params.delete("page");
     router.push(`${pathname}?${params.toString()}`);
   };
 
@@ -166,7 +166,8 @@ export default function ProductFilters({ isMobile = false }: { isMobile?: boolea
   }
 
   return (
-    <aside className="sticky top-24 bg-background border border-border/40 p-5 rounded-xl">
+    // width কমানোর জন্য max-w-[260px] দেওয়া হলো
+    <aside className="sticky top-24 w-full max-w-[260px] bg-background border border-border/40 p-5 rounded-xl">
       {FilterContent}
     </aside>
   );

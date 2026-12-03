@@ -1,37 +1,58 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+
+const options = [
+  { value: "newest", label: "নতুন আগে" },
+  { value: "price_asc", label: "দাম: কম থেকে বেশি" },
+  { value: "price_desc", label: "দাম: বেশি থেকে কম" },
+  { value: "popular", label: "জনপ্রিয়তা" },
+];
 
 export default function ProductSort() {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentSort = searchParams.get("sort") || "newest";
 
-  const handleSortChange = (value: string) => {
+  const current = searchParams.get("sort") || "newest";
+
+  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const value = e.target.value;
     const params = new URLSearchParams(searchParams.toString());
-    params.set("sort", value);
-    params.delete("page"); // সর্টিং চেঞ্জ হলে পেজ ১-এ ফিরে যাবে
-    router.push(`/products?${params.toString()}`);
+    
+    if (value === "newest") params.delete("sort");
+    else params.set("sort", value);
+    
+    params.delete("page");
+    router.push(`${pathname}?${params.toString()}`);
   };
 
   return (
-    <Select value={currentSort} onValueChange={handleSortChange}>
-      <SelectTrigger className="w-[180px]">
-        <SelectValue placeholder="Sort by" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="newest">নতুন আগে</SelectItem>
-        <SelectItem value="price_asc">দাম: কম থেকে বেশি</SelectItem>
-        <SelectItem value="price_desc">দাম: বেশি থেকে কম</SelectItem>
-        <SelectItem value="popular">জনপ্রিয়তা</SelectItem>
-      </SelectContent>
-    </Select>
+    <div className="flex items-center gap-3">
+      <span className="hidden md:inline text-sm font-medium text-muted-foreground">
+        সাজান:
+      </span>
+      
+      <div className="relative">
+        <select
+          value={current}
+          onChange={handleChange}
+          className="appearance-none bg-background border border-border/80 rounded-full pl-4 pr-10 py-2 text-sm font-medium text-foreground hover:border-primary/50 focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary cursor-pointer transition-all shadow-sm"
+        >
+          {options.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        
+        {/* কাস্টম ড্রপডাউন আইকন */}
+        <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-muted-foreground">
+          <svg className="w-4 h-4 fill-current" viewBox="0 0 20 20">
+            <path d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" />
+          </svg>
+        </div>
+      </div>
+    </div>
   );
 }
