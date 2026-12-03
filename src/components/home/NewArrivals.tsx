@@ -9,6 +9,7 @@ import { IoChevronBack, IoChevronForward, IoBagAddOutline } from "react-icons/io
 import { Button } from "@/components/ui/button";
 import { getProducts } from "@/lib/api/productApi";
 import { Product } from "@/types/product";
+import { FiShoppingBag } from "react-icons/fi";
 
 export default function NewArrivals() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -118,7 +119,9 @@ export default function NewArrivals() {
         <div className="relative group">
           <div className="overflow-hidden" ref={emblaRef}>
             <div className="flex -ml-4 md:-ml-6">
+
               {products.map((product) => (
+                
                 <div
                   key={product._id}
                   className="flex-[0_0_65%] sm:flex-[0_0_45%] md:flex-[0_0_33.33%] lg:flex-[0_0_25%] pl-4 md:pl-6 min-w-0"
@@ -138,7 +141,7 @@ export default function NewArrivals() {
                       {/* Hover Cart Icon */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-all duration-300 transform translate-y-4 group-hover/card:translate-y-0">
                         <div className="bg-white/90 backdrop-blur-sm p-4 rounded-full shadow-lg text-primary hover:bg-primary hover:text-white transition-colors">
-                          <IoBagAddOutline className="w-6 h-6" />
+                          <FiShoppingBag className="w-6 h-6" />
                         </div>
                       </div>
                     </div>

@@ -8,16 +8,6 @@ import Autoplay from "embla-carousel-autoplay";
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 import { getCategories, Category } from "@/lib/api/categoryApi";
 
-// ইংরেজি নাম থেকে বাংলা নাম খোঁজার জন্য একটি ছোট ম্যাপ (কারণ ডাটাবেসে nameBn নেই)
-const bnNames: Record<string, string> = {
-  Jubba: "জুব্বা",
-  Panjabi: "পাঞ্জাবি",
-  Borkha: "বোরখা",
-  "T-Shirt": "টি-শার্ট",
-  Abaya: "আবায়া",
-  Pant: "প্যান্ট",
-};
-
 export default function Categories() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,9 +131,9 @@ export default function Categories() {
                       <h3 className="text-base md:text-lg font-semibold text-foreground group-hover/card:text-primary transition-colors font-heading">
                         {cat.name}
                       </h3>
-                      {/* বাংলা নাম ম্যাপিং থেকে আসছে */}
+                      {/* সরাসরি ডাটাবেস থেকে বাংলা নাম আসছে */}
                       <p className="text-sm text-muted-foreground font-bangla mt-1">
-                        {bnNames[cat.name] || cat.name}
+                        {cat.nameBn || cat.name}
                       </p>
                     </div>
                   </Link>

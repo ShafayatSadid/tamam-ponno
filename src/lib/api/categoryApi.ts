@@ -6,11 +6,21 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 export interface Category {
   _id: string;
   name: string;
+  nameBn: string;
   slug: string;
   image: string;
   description?: string;
   createdAt: string;
 }
+
+// নতুন ক্যাটাগরি তৈরি বা আপডেট করার সময় যে ফিল্ডগুলো পাঠানো যাবে
+export type CategoryInput = {
+  name: string;
+  nameBn: string;
+  slug: string;
+  image?: string;
+  description?: string;
+};
 
 // সাধারণ ফেচ রিকোয়েস্ট হ্যান্ডলার
 async function fetcher<T>(
@@ -39,7 +49,7 @@ async function fetcher<T>(
 // ১. সব ক্যাটাগরি আনা (পাবলিক)
 export async function getCategories(): Promise<Category[]> {
   return fetcher<Category[]>("/categories", {
-    next: { revalidate: 3600 }, // ক্যাটাগরি সাধারণত ঘন ঘন পরিবর্তন হয় না, তাই ১ ঘণ্টা ক্যাশ
+    next: { revalidate: 3600 },
   });
 }
 
@@ -52,7 +62,7 @@ export async function getCategoryBySlug(slug: string): Promise<Category> {
 
 // ৩. নতুন ক্যাটাগরি তৈরি করা (Admin only)
 export async function createCategory(
-  categoryData: Partial<Category>,
+  categoryData: CategoryInput,
   token: string
 ): Promise<{ message: string; category: Category }> {
   return fetcher<{ message: string; category: Category }>("/categories", {
@@ -67,7 +77,7 @@ export async function createCategory(
 // ৪. ক্যাটাগরি আপডেট করা (Admin only)
 export async function updateCategory(
   id: string,
-  updateData: Partial<Category>,
+  updateData: Partial<CategoryInput>,
   token: string
 ): Promise<{ message: string; category: Category }> {
   return fetcher<{ message: string; category: Category }>(`/categories/${id}`, {
