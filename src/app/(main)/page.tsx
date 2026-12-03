@@ -1,6 +1,8 @@
+import BestSellers from "@/components/home/BestSellers";
 import Categories from "@/components/home/Categories";
 import HeroSection from "@/components/home/Hero";
 import NewArrivals from "@/components/home/NewArrivals";
+import Reviews from "@/components/home/Reviews";
 import Image from "next/image";
 
 export default function Home() {
@@ -9,6 +11,8 @@ export default function Home() {
       <HeroSection/>
       <Categories/>
       <NewArrivals/>
+      <BestSellers/>
+      <Reviews/>
     </div>
   );
 }

@@ -4,67 +4,42 @@ import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay"; // নতুন ইমপোর্ট
+import Autoplay from "embla-carousel-autoplay";
 import { IoChevronBack, IoChevronForward, IoBagAddOutline } from "react-icons/io5";
 import { Button } from "@/components/ui/button";
-import { CiShoppingCart } from "react-icons/ci";
-
-// ডামি ডাটা (পরে API থেকে আসবে)
-const products = [
-  {
-    id: 1,
-    name: "Premium Cotton Panjabi",
-    slug: "premium-cotton-panjabi",
-    price: 1990,
-    oldPrice: 2500,
-    image: "/images/panjabi.jpg",
-  },
-  {
-    id: 2,
-    name: "Classic Navy Blue Jubba",
-    slug: "classic-navy-blue-jubba",
-    price: 2490,
-    oldPrice: null,
-    image: "/images/jubba.jpg",
-  },
-  {
-    id: 3,
-    name: "Elegant Black Borkha",
-    slug: "elegant-black-borkha",
-    price: 3500,
-    oldPrice: 4000,
-    image: "/images/borkha.jpg",
-  },
-  {
-    id: 4,
-    name: "Minimalist White T-Shirt",
-    slug: "minimalist-white-tshirt",
-    price: 890,
-    oldPrice: 1200,
-    image: "/images/panjabi.jpg",
-  },
-  {
-    id: 5,
-    name: "Classic Fit Abaya",
-    slug: "classic-fit-abaya",
-    price: 2990,
-    oldPrice: 3500,
-    image: "/images/borkha.jpg",
-  },
-];
+import { getProducts } from "@/lib/api/productApi";
+import { Product } from "@/types/product";
 
 export default function NewArrivals() {
-  // Autoplay প্লাগইন যোগ করা হলো
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // API থেকে ডাটা ফেচ করা
+  useEffect(() => {
+    async function fetchProducts() {
+      try {
+        setLoading(true);
+        // newArrival=true প্যারামিটার দিয়ে API কল করা হলো
+        const data = await getProducts({ newArrival: "true" });
+        setProducts(data);
+      } catch (err: any) {
+        setError(err.message || "প্রোডাক্ট লোড করতে সমস্যা হয়েছে");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchProducts();
+  }, []);
+
   const [emblaRef, emblaApi] = useEmblaCarousel(
-    {
-      align: "start",
-      containScroll: "trimSnaps",
-    },
+    { align: "start", containScroll: "trimSnaps" },
     [
       Autoplay({
-        delay: 4000, // ৪ সেকেন্ড পর পর স্লাইড হবে (প্রোডাক্ট দেখার জন্য একটু বেশি সময়)
+        delay: 4000,
         stopOnInteraction: false,
-        stopOnMouseEnter: true, // মাউস উপরে রাখলে স্লাইড থেমে যাবে
+        stopOnMouseEnter: true,
       }),
     ]
   );
@@ -88,6 +63,45 @@ export default function NewArrivals() {
     emblaApi.on("reInit", onSelect);
   }, [emblaApi, onSelect]);
 
+  // ১. লোডিং স্টেট (Skeleton)
+  if (loading) {
+    return (
+      <section className="py-16 md:py-24 bg-background w-full">
+        <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
+          <div className="flex flex-col items-center justify-center mb-10 md:mb-14">
+            <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-[0.1em] text-foreground font-heading">
+              New Arrivals
+            </h2>
+            <div className="w-16 h-[2px] bg-accent mt-4 rounded-full" />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 animate-pulse">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="flex flex-col gap-4">
+                <div className="aspect-[3/4] bg-secondary/40 rounded-md w-full" />
+                <div className="h-4 bg-secondary/40 rounded w-3/4 mx-auto" />
+                <div className="h-4 bg-secondary/40 rounded w-1/2 mx-auto" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ২. এরর স্টেট
+  if (error) {
+    return (
+      <section className="py-16 text-center text-destructive font-medium">
+        <p>{error}</p>
+      </section>
+    );
+  }
+
+  // ৩. ডাটা না থাকলে
+  if (products.length === 0) {
+    return null; // অথবা "কোনো নতুন প্রোডাক্ট নেই" মেসেজ দেখাতে পারেন
+  }
+
   return (
     <section className="py-16 md:py-24 bg-background w-full">
       <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
@@ -106,7 +120,7 @@ export default function NewArrivals() {
             <div className="flex -ml-4 md:-ml-6">
               {products.map((product) => (
                 <div
-                  key={product.id}
+                  key={product._id}
                   className="flex-[0_0_65%] sm:flex-[0_0_45%] md:flex-[0_0_33.33%] lg:flex-[0_0_25%] pl-4 md:pl-6 min-w-0"
                 >
                   <Link href={`/products/${product.slug}`} className="group/card block flex flex-col h-full">
@@ -114,7 +128,7 @@ export default function NewArrivals() {
                     {/* Image Container with Blur & Cart Icon */}
                     <div className="relative w-full aspect-[3/4] overflow-hidden rounded-md bg-secondary/20 mb-4 group/card">
                       <Image
-                        src={product.image}
+                        src={product.images[0] || "/images/placeholder.jpg"} // API থেকে ইমেজ অ্যারে আসছে
                         alt={product.name}
                         fill
                         className="object-cover transition-all duration-500 group-hover/card:scale-105 group-hover/card:brightness-[0.6] group-hover/card:blur-[2px]"
@@ -124,7 +138,7 @@ export default function NewArrivals() {
                       {/* Hover Cart Icon */}
                       <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover/card:opacity-100 transition-all duration-300 transform translate-y-4 group-hover/card:translate-y-0">
                         <div className="bg-white/90 backdrop-blur-sm p-4 rounded-full shadow-lg text-primary hover:bg-primary hover:text-white transition-colors">
-                          <CiShoppingCart className="w-6 h-6" />
+                          <IoBagAddOutline className="w-6 h-6" />
                         </div>
                       </div>
                     </div>
@@ -173,12 +187,12 @@ export default function NewArrivals() {
 
         {/* View All Button */}
         <div className="flex justify-center mt-12 md:mt-16">
-          <Link href="/products">
+          <Link href="/products?newArrival=true">
             <Button 
               variant="outline" 
               className="rounded-full px-8 py-6 text-sm font-semibold tracking-wide uppercase border-border hover:bg-primary hover:text-primary-foreground transition-all duration-300"
             >
-              View All Products
+              View All New Arrivals
             </Button>
           </Link>
         </div>

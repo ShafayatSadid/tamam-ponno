@@ -14,6 +14,7 @@ import {
     SheetTrigger,
 } from "@/components/ui/sheet";
 import { navLinks } from "./NavMenu";
+import { FiShoppingBag } from "react-icons/fi";
 
 export default function MobileNav() {
     const [isOpen, setIsOpen] = useState(false);
@@ -85,7 +86,7 @@ export default function MobileNav() {
                             variant="ghost"
                             className="flex flex-col gap-1.5 h-auto py-2 text-muted-foreground hover:text-primary hover:bg-transparent relative"
                         >
-                            <ShoppingBag className="h-5 w-5" />
+                            <FiShoppingBag className="h-6 w-6" />
                             <span className="text-[11px] font-medium">Cart</span>
                             <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
                                 0
