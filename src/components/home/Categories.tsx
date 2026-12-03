@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay"; // নতুন ইমপোর্ট
 import { IoChevronBack, IoChevronForward } from "react-icons/io5";
 
 const categories = [
@@ -16,10 +17,20 @@ const categories = [
 ];
 
 export default function Categories() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    align: "start",
-    containScroll: "trimSnaps",
-  });
+  // Autoplay প্লাগইন যোগ করা হলো
+  const [emblaRef, emblaApi] = useEmblaCarousel(
+    {
+      align: "start",
+      containScroll: "trimSnaps",
+    },
+    [
+      Autoplay({
+        delay: 3000, // ৩ সেকেন্ড পর পর স্লাইড হবে
+        stopOnInteraction: false, // ইউজার ক্লিক করলেও অটো স্লাইড বন্ধ হবে না
+        stopOnMouseEnter: true, // মাউস উপরে রাখলে স্লাইড থেমে যাবে
+      }),
+    ]
+  );
 
   const [prevBtnEnabled, setPrevBtnEnabled] = useState(false);
   const [nextBtnEnabled, setNextBtnEnabled] = useState(false);
