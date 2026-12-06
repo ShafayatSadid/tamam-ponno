@@ -1,17 +1,26 @@
-import TopBar from './navBar/Topbar';
-import DesktopHeader from './navBar/DesktopHeader';
-import NavMenu from './navBar/NavMenu';
-import MobileNav from './navBar/MobileNav';
+import React, { Suspense } from "react";
 
-const Navbar = () => {
-    return (
-        <div>
-            {/* <TopBar/> */}
-            <DesktopHeader/>
-            {/* <NavMenu/> */}
-            <MobileNav/>
-        </div>
-    );
-};
+import DesktopHeader from "./navBar/DesktopHeader";
+import MobileNav from "./navBar/MobileNav";
 
-export default Navbar;
+export default function Navbar() {
+  return (
+    <header className="sticky top-0 z-50 bg-background">
+     
+      
+      {/* Desktop Navbar with Suspense */}
+      <div className="hidden md:block">
+        <Suspense fallback={<div className="h-20 bg-background border-b border-border/30" />}>
+          <DesktopHeader />
+        </Suspense>
+      </div>
+
+      {/* Mobile Navbar with Suspense */}
+      <div className="md:hidden">
+        <Suspense fallback={<div className="h-14 bg-background border-b border-border/40" />}>
+          <MobileNav />
+        </Suspense>
+      </div>
+    </header>
+  );
+}
