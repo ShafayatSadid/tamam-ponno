@@ -3,59 +3,122 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Search, User, ShoppingBag } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+    Dialog,
+    DialogContent,
+    DialogTrigger,
+    DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { navLinks } from "./NavMenu";
+import { usePathname, useRouter } from "next/navigation";
+import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 export default function DesktopHeader() {
+    const pathname = usePathname();
+    const router = useRouter();
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (searchQuery.trim()) {
+            router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+            setIsSearchOpen(false);
+            setSearchQuery("");
+        }
+    };
+
     return (
-        <div className="hidden md:flex justify-between items-center px-8 py-5 bg-background">
+        <div className="hidden md:flex justify-between items-center px-8 py-5 bg-background border-b border-border/30">
+
             {/* 1. Left: Logo */}
-            <Link href="/" className="relative flex items-center transition-transform hover:scale-105 duration-300">
+            <Link href="/" className="relative flex items-center shrink-0 w-[25%]">
                 <Image
                     src="/primary-logo.svg"
                     alt="Tamam Ponno"
-                    width={160}
-                    height={45}
-                    className="w-auto h-11 dark:hidden object-contain"
+                    width={170}
+                    height={50}
+                    className="w-auto h-[46px] dark:hidden object-contain"
                     priority
                 />
                 <Image
                     src="/white-logo.svg"
                     alt="Tamam Ponno"
-                    width={160}
-                    height={45}
-                    className="w-auto h-11 hidden dark:block object-contain"
+                    width={170}
+                    height={50}
+                    className="w-auto h-[46px] hidden dark:block object-contain"
                     priority
                 />
             </Link>
 
-            {/* 2. Center: Search Bar */}
-            <div className="flex-1 max-w-xl mx-8">
-                <div className="relative group">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                        type="search"
-                        placeholder="Search for Jubba, Panjabi, Borkha..."
-                        className="w-full pl-11 pr-4 bg-secondary/40 border-transparent focus-visible:ring-1 focus-visible:ring-accent focus-visible:bg-background transition-all rounded-full h-11 text-sm placeholder:text-muted-foreground/70"
-                    />
-                </div>
-            </div>
+            {/* 2. Center: Nav Menu */}
+            <nav className="flex-1 flex justify-center items-center gap-10">
+                {navLinks.map((link) => {
+                    const isActive = pathname === link.href;
+                    return (
+                        <Link
+                            key={link.name}
+                            href={link.href}
+                            className={cn(
+                                "text-sm tracking-wide transition-all duration-300 relative py-1",
+                                isActive ? "text-primary font-bold" : "text-muted-foreground hover:text-primary"
+                            )}
+                        >
+                            {link.name}
+                            {isActive && (
+                                <span className="absolute bottom-[-4px] left-0 w-full h-[2px] bg-accent rounded-full" />
+                            )}
+                        </Link>
+                    );
+                })}
+            </nav>
 
-            {/* 3. Right: Icons */}
-            <div className="flex items-center gap-3">
+            {/* 3. Right: Icons & Search */}
+            <div className="flex items-center justify-end gap-3 shrink-0 w-[25%]">
+
+                {/* Search Dialog */}
+                <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
+                    {/* ✅ DialogTrigger-কেই বাটন হিসেবে স্টাইল করা হলো */}
+                    <DialogTrigger className="inline-flex items-center justify-center rounded-full hover:bg-secondary/80 hover:text-primary transition-colors h-11 w-11">
+                        <Search className="h-5 w-5" strokeWidth={1.5} />
+                        <span className="sr-only">Search</span>
+                    </DialogTrigger>
+
+                    <DialogContent className="sm:max-w-[600px] top-[20%] p-6">
+                        <DialogTitle className="sr-only">Search Products</DialogTitle>
+                        <form onSubmit={handleSearch} className="relative w-full mt-2">
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                            <Input
+                                autoFocus
+                                type="search"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                placeholder="Search for Jubba, Panjabi, Borkha..."
+                                className="w-full pl-12 pr-4 bg-secondary/20 border border-border/50 focus-visible:ring-1 focus-visible:ring-accent h-14 text-lg rounded-xl"
+                            />
+                        </form>
+                        <div className="mt-4 text-sm text-muted-foreground text-center">
+                            Press <kbd className="bg-secondary px-2 py-1 rounded text-xs border border-border">Enter</kbd> to search
+                        </div>
+                    </DialogContent>
+                </Dialog>
+
                 {/* Profile */}
                 <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 hover:text-primary transition-colors">
-                    <User className="h-5 w-5" />
+                    <User className="h-5 w-5" strokeWidth={1.5} />
                     <span className="sr-only">Profile</span>
                 </Button>
 
                 {/* Cart */}
                 <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 relative group">
-                    <ShoppingBag className="h-5 w-5 group-hover:text-primary transition-colors" />
+                    <ShoppingBag className="h-5 w-5 group-hover:text-primary transition-colors" strokeWidth={1.5} />
                     <Badge
                         variant="default"
-                        className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold p-0 border-2 border-background shadow-sm"
+                        className="absolute top-0 right-0 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold border-2 border-background"
                     >
                         0
                     </Badge>

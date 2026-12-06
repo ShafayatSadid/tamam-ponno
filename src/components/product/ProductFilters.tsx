@@ -134,7 +134,7 @@ export default function ProductFilters({ isMobile = false }: { isMobile?: boolea
     </div>
   );
 
-  if (isMobile) {
+    if (isMobile) {
     return (
       <>
         <button
@@ -149,14 +149,20 @@ export default function ProductFilters({ isMobile = false }: { isMobile?: boolea
         </button>
 
         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-          <SheetContent side="left" className="w-[300px] sm:w-[350px]">
-            <SheetHeader className="flex flex-row items-center justify-between">
+          {/* ✅ showCloseButton={false} দিয়ে ডিফল্ট ক্রস বাটন বন্ধ করা হলো */}
+          <SheetContent side="left" className="w-[300px] sm:w-[350px] p-0" showCloseButton={false}>
+            <SheetHeader className="flex flex-row items-center justify-between p-6 border-b border-border/40">
               <SheetTitle>ফিল্টার</SheetTitle>
-              <button onClick={() => setSheetOpen(false)} className="p-1 rounded-full hover:bg-secondary">
+              <button 
+                onClick={() => setSheetOpen(false)} 
+                className="p-2 rounded-full hover:bg-secondary/80 transition-colors"
+              >
                 <X className="w-5 h-5" />
               </button>
             </SheetHeader>
-            <div className="mt-4">
+            
+            {/* ✅ padding বাড়ানো হলো */}
+            <div className="p-6 overflow-y-auto max-h-[calc(100vh-100px)]">
               {FilterContent}
             </div>
           </SheetContent>

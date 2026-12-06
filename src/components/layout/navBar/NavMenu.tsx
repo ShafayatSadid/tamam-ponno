@@ -20,9 +20,8 @@ export default function NavMenu() {
   const pathname = usePathname();
 
   return (
-    <div className="hidden md:flex justify-center items-center gap-8 lg:gap-12 py-4 bg-background border-b border-border/40">
+    <div className="hidden md:flex justify-center items-center gap-10 lg:gap-12 py-3.5 bg-background/95 backdrop-blur-md border-b border-border/40 shadow-[0_4px_20px_-10px_rgba(0,0,0,0.05)]">
       {navLinks.map((link) => {
-        // চেক করা হচ্ছে কোন লিংকে ইউজার আছে
         const isActive = pathname === link.href;
 
         return (
@@ -30,19 +29,22 @@ export default function NavMenu() {
             key={link.name}
             href={link.href}
             className={cn(
-              "text-[13px] font-normal tracking-[0.02em] transition-colors duration-200 py-1 relative",
-              isActive ? "text-primary" : "text-muted-foreground hover:text-primary"
+              "group text-sm capitalize tracking-wide transition-all duration-300 relative py-1",
+              isActive ? "text-primary font-semibold" : "text-muted-foreground font-medium hover:text-primary"
             )}
           >
             {link.name}
             
-            {/* একটি সরু এবং ক্লিন আন্ডারলাইন (শুধুমাত্র হোভার ও একটিভে দেখাবে) */}
-            <span
-              className={cn(
-                "absolute bottom-0 left-0 h-[1px] bg-primary transition-all duration-300",
-                isActive ? "w-full" : "w-0 hover:w-full"
-              )}
-            />
+            {/* Hover Effect Underline */}
+            <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full" />
+
+            {/* Active State Indicator */}
+            {isActive && (
+              <>
+                <span className="absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full" />
+                <span className="absolute -bottom-0.5 left-0 w-full h-[1px] bg-primary/20 rounded-full" />
+              </>
+            )}
           </Link>
         );
       })}

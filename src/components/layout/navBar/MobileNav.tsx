@@ -3,131 +3,158 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Search, ShoppingBag, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-    Sheet,
-    SheetContent,
-    SheetHeader,
-    SheetTitle,
-    SheetTrigger,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import { navLinks } from "./NavMenu";
-import { FiShoppingBag } from "react-icons/fi";
+import { CiMenuFries } from "react-icons/ci";
+import { useRouter } from "next/navigation";
 
 export default function MobileNav() {
-    const [isOpen, setIsOpen] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
 
-    return (
-        <div className="md:hidden flex justify-between items-center px-4 py-3.5 bg-background border-b border-border/40">
-            {/* Left: Hamburger Menu */}
-            <Sheet open={isOpen} onOpenChange={setIsOpen}>
-                <SheetTrigger
-                    render={
-                        <Button variant="ghost" size="icon" className="-ml-2 hover:bg-secondary/80" />
-                    }
-                >
-                    <Menu className="h-6 w-6" />
-                    <span className="sr-only">Open Menu</span>
-                </SheetTrigger>
+  // মেনু ড্রয়ার থেকে সার্চ করার ফাংশন
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+      setIsOpen(false);
+      setSearchQuery("");
+    }
+  };
 
-                <SheetContent
-                    side="left"
-                    className="w-[300px] sm:w-[350px] flex flex-col p-0"
-                >
-                    <SheetHeader className="p-6 border-b border-border/40 text-left">
-                        <SheetTitle
-                            render={
-                                <Link href="/" onClick={() => setIsOpen(false)} />
-                            }
-                        >
-                            <Image
-                                src="/primary-logo.svg"
-                                alt="Tamam Ponno"
-                                width={140}
-                                height={40}
-                                className="w-auto h-8 dark:hidden"
-                            />
-                            <Image
-                                src="/white-logo.svg"
-                                alt="Tamam Ponno"
-                                width={140}
-                                height={40}
-                                className="w-auto h-8 hidden dark:block"
-                            />
-                        </SheetTitle>
-                    </SheetHeader>
+  return (
+    <div className="md:hidden flex justify-between items-center px-4 py-3 bg-background border-b border-border/40">
+      {/* Left: Hamburger Menu */}
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+        <SheetTrigger className="inline-flex items-center justify-center rounded-md hover:bg-secondary/80 h-9 w-9 -ml-2">
+          <CiMenuFries className="h-5 w-5" />
+          <span className="sr-only">Open Menu</span>
+        </SheetTrigger>
 
-                    {/* Nav Links */}
-                    <div className="flex flex-col py-2 flex-1 overflow-y-auto">
-                        {navLinks.map((link) => (
-                            <Link
-                                key={link.name}
-                                href={link.href}
-                                onClick={() => setIsOpen(false)}
-                                className="px-6 py-3.5 text-sm font-semibold uppercase tracking-wide text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
-                            >
-                                {link.name}
-                            </Link>
-                        ))}
-                    </div>
-
-                    {/* Bottom Icons (Profile & Cart) */}
-                    <div className="p-6 border-t border-border/40 flex items-center justify-around bg-secondary/20">
-                        <Button
-                            variant="ghost"
-                            className="flex flex-col gap-1.5 h-auto py-2 text-muted-foreground hover:text-primary hover:bg-transparent"
-                        >
-                            <User className="h-5 w-5" />
-                            <span className="text-[11px] font-medium">Profile</span>
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            className="flex flex-col gap-1.5 h-auto py-2 text-muted-foreground hover:text-primary hover:bg-transparent relative"
-                        >
-                            <FiShoppingBag className="h-6 w-6" />
-                            <span className="text-[11px] font-medium">Cart</span>
-                            <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
-                                0
-                            </Badge>
-                        </Button>
-                    </div>
-                </SheetContent>
-            </Sheet>
-
-            {/* Center: Logo */}
-            <Link href="/" className="flex items-center">
+        <SheetContent side="left" className="w-[300px] sm:w-[350px] flex flex-col p-0">
+          <SheetHeader className="p-6 border-b border-border/40 text-left">
+            <SheetTitle asChild>
+              <Link href="/" onClick={() => setIsOpen(false)}>
                 <Image
-                    src="/primary-logo.svg"
-                    alt="Tamam Ponno"
-                    width={130}
-                    height={35}
-                    className="w-auto h-8 dark:hidden object-contain"
-                    priority
+                  src="/primary-logo.svg"
+                  alt="Tamam Ponno"
+                  width={140}
+                  height={40}
+                  className="w-auto h-8 dark:hidden"
                 />
                 <Image
-                    src="/white-logo.svg"
-                    alt="Tamam Ponno"
-                    width={130}
-                    height={35}
-                    className="w-auto h-8 hidden dark:block object-contain"
-                    priority
+                  src="/white-logo.svg"
+                  alt="Tamam Ponno"
+                  width={140}
+                  height={40}
+                  className="w-auto h-8 hidden dark:block"
                 />
+              </Link>
+            </SheetTitle>
+          </SheetHeader>
+
+          {/* Mobile Search Bar inside the menu */}
+          <div className="px-6 pt-4">
+            <form onSubmit={handleSearch} className="relative w-full">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products..."
+                className="w-full pl-9 pr-4 py-2 bg-secondary/30 border border-border/50 rounded-full text-sm focus:outline-none focus:border-primary"
+              />
+            </form>
+          </div>
+
+          {/* Nav Links */}
+          <div className="flex flex-col py-2 flex-1 overflow-y-auto mt-2">
+            {navLinks.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                onClick={() => setIsOpen(false)}
+                className="px-6 py-3.5 text-sm font-semibold capitalize text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
+              >
+                {link.name}
+              </Link>
+            ))}
+          </div>
+
+          {/* Bottom Icons (Profile & Cart) */}
+          <div className="p-4 border-t border-border/40 flex items-center justify-around bg-secondary/10">
+            <Link 
+              href="/login" 
+              onClick={() => setIsOpen(false)}
+              className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+            >
+              <User className="h-5 w-5" />
+              <span className="text-[11px] font-medium">Profile</span>
             </Link>
+            
+            <Link 
+              href="/cart" 
+              onClick={() => setIsOpen(false)}
+              className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              <span className="text-[11px] font-medium">Cart</span>
+              <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
+                0
+              </Badge>
+            </Link>
+          </div>
+        </SheetContent>
+      </Sheet>
 
-            {/* Right: Search & Cart Icons */}
-            <div className="flex items-center gap-1 -mr-2">
-                <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 hover:text-primary">
-                    <Search className="h-5 w-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-secondary/80 hover:text-primary">
-                    <ShoppingBag className="h-5 w-5" />
-                    <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background shadow-sm">
-                        0
-                    </Badge>
-                </Button>
-            </div>
-        </div>
-    );
+      {/* Center: Logo */}
+      <Link href="/" className="flex items-center">
+        <Image
+          src="/primary-logo.svg"
+          alt="Tamam Ponno"
+          width={120}
+          height={30}
+          className="w-auto h-7 dark:hidden object-contain"
+          priority
+        />
+        <Image
+          src="/white-logo.svg"
+          alt="Tamam Ponno"
+          width={120}
+          height={30}
+          className="w-auto h-7 hidden dark:block object-contain"
+          priority
+        />
+      </Link>
+
+      {/* Right: Search & Cart Icons */}
+      <div className="flex items-center gap-1 -mr-2">
+        {/* ✅ সার্চ বাটনে ক্লিক করলে Products পেজে যাবে */}
+        <Link href="/products" className="inline-flex">
+          <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 hover:text-primary">
+            <Search className="h-5 w-5" />
+          </Button>
+        </Link>
+        
+        <Link href="/cart" className="inline-flex">
+          <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-secondary/80 hover:text-primary">
+            <ShoppingBag className="h-5 w-5" />
+            <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background">
+              0
+            </Badge>
+          </Button>
+        </Link>
+      </div>
+    </div>
+  );
 }

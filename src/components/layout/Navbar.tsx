@@ -8,7 +8,7 @@ const Navbar = () => {
         <div>
             {/* <TopBar/> */}
             <DesktopHeader/>
-            <NavMenu/>
+            {/* <NavMenu/> */}
             <MobileNav/>
         </div>
     );

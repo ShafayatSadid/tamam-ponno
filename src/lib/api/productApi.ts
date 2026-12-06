@@ -31,10 +31,16 @@ async function fetcher<T>(
 export async function getProducts(
   queryParams: ProductQueryParams = {}
 ): Promise<Product[]> {
-  const queryString = new URLSearchParams(
-    queryParams as Record<string, string>
-  ).toString();
+  // URLSearchParams-এ পাঠানোর আগে ভ্যালুগুলোকে স্ট্রিং-এ কনভার্ট করা হচ্ছে
+  const params = new URLSearchParams();
   
+  Object.entries(queryParams).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== "") {
+      params.append(key, String(value));
+    }
+  });
+
+  const queryString = params.toString();
   const endpoint = `/products${queryString ? `?${queryString}` : ""}`;
 
   return fetcher<Product[]>(endpoint, {

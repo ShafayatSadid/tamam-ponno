@@ -5,6 +5,7 @@ import ProductFilters from "@/components/product/ProductFilters";
 import ProductSort from "@/components/product/ProductSort";
 import ProductGrid from "@/components/product/ProductGrid";
 import ProductPagination from "@/components/product/ProductPagination";
+import ProductSearch from "@/components/product/ProductSearch"; // ✅ নতুন ইমপোর্ট
 
 // ১. মেইন পেজ
 export default function ProductsPage({
@@ -15,7 +16,6 @@ export default function ProductsPage({
   return (
     <div className="container mx-auto px-4 md:px-8 py-10 min-h-screen">
       <Suspense fallback={<ProductsSkeleton />}>
-        {/* ✅ searchParams মেইন পেজ থেকে পাঠানো হলো */}
         <ProductsContent searchParams={searchParams} />
       </Suspense>
     </div>
@@ -28,7 +28,6 @@ async function ProductsContent({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  // searchParams await করা হলো
   const resolvedParams = await searchParams || {};
 
   const category = resolvedParams.category as string | undefined;
@@ -82,19 +81,33 @@ async function ProductsContent({
 
         {/* Right Side - Products */}
         <div className="w-full md:w-3/4">
-          <div className="flex justify-between items-center mb-6 pb-4 border-b border-border/40">
+          
+          {/* ✅ সার্চ বার এবং সর্টিং বারের কন্টেইনার */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-border/40">
+            
+            {/* Mobile Filter (শুধু মোবাইলে দেখাবে) */}
             <div className="md:hidden">
               <Suspense fallback={<div className="w-24 h-9 bg-secondary/20 rounded-md animate-pulse" />}>
                 <ProductFilters isMobile />
               </Suspense>
             </div>
-            <div className="ml-auto">
+
+            {/* সার্চ বার (Products Page-এর জন্য) */}
+            <div className="w-full sm:w-auto flex-1 sm:max-w-md">
+              <Suspense fallback={<div className="w-full h-10 bg-secondary/20 rounded-full animate-pulse" />}>
+                <ProductSearch />
+              </Suspense>
+            </div>
+
+            {/* সর্টিং */}
+            <div className="w-full sm:w-auto flex justify-end">
               <Suspense fallback={<div className="w-[180px] h-10 bg-secondary/20 rounded-md animate-pulse" />}>
                 <ProductSort />
               </Suspense>
             </div>
           </div>
 
+          {/* Product Grid */}
           {error ? (
             <p className="text-destructive">{error}</p>
           ) : paginatedProducts.length === 0 ? (
@@ -105,6 +118,7 @@ async function ProductsContent({
             <ProductGrid products={paginatedProducts} />
           )}
 
+          {/* Pagination */}
           {totalPages > 1 && (
             <div className="mt-12">
               <Suspense fallback={<div className="h-10 w-full bg-secondary/20 rounded-md animate-pulse" />}>
