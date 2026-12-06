@@ -13,7 +13,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { navLinks } from "./NavMenu";
+import { useNavLinks } from "./NavMenu"; // ✅ useNavLinks ইমপোর্ট
 import { CiMenuFries } from "react-icons/ci";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
@@ -23,6 +23,9 @@ export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
+
+  // ✅ হুক থেকে ডাইনামিক লিংক আনা হলো
+  const { links, loading } = useNavLinks();
 
   const { data: session, isPending } = authClient.useSession();
   const isAdmin = (session?.user as { role?: string })?.role === "admin";
@@ -54,8 +57,8 @@ export default function MobileNav() {
 
         <SheetContent side="left" className="w-[300px] sm:w-[350px] flex flex-col p-0">
           <SheetHeader className="p-6 border-b border-border/40 text-left">
-            <SheetTitle asChild>
-              <Link href="/" onClick={() => setIsOpen(false)}>
+            <SheetTitle>
+              <Link href="/" onClick={() => setIsOpen(false)} className="block">
                 <Image
                   src="/primary-logo.svg"
                   alt="Tamam Ponno"
@@ -88,18 +91,26 @@ export default function MobileNav() {
             </form>
           </div>
 
-          {/* Nav Links */}
+          {/* Nav Links (Dynamic) */}
           <div className="flex flex-col py-2 flex-1 overflow-y-auto mt-2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                href={link.href}
-                onClick={() => setIsOpen(false)}
-                className="px-6 py-3.5 text-sm font-semibold capitalize text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
-              >
-                {link.name}
-              </Link>
-            ))}
+            {loading ? (
+              <div className="px-6 py-4 space-y-3 animate-pulse">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="h-4 w-1/2 bg-secondary/40 rounded-md" />
+                ))}
+              </div>
+            ) : (
+              links.map((link) => (
+                <Link
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className="px-6 py-3.5 text-sm font-semibold capitalize text-foreground hover:bg-secondary/50 hover:text-primary transition-colors border-b border-border/10 last:border-none"
+                >
+                  {link.name}
+                </Link>
+              ))
+            )}
           </div>
 
           {/* Bottom Section (Profile & Cart & Auth) */}
@@ -122,8 +133,8 @@ export default function MobileNav() {
               ) : session?.user ? (
                 <>
                   {isAdmin && (
-                    <Link 
-                      href="/dashboard" 
+                    <Link
+                      href="/dashboard"
                       onClick={() => setIsOpen(false)}
                       className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
                     >
@@ -131,7 +142,7 @@ export default function MobileNav() {
                       <span className="text-[11px] font-medium">Dashboard</span>
                     </Link>
                   )}
-                  <button 
+                  <button
                     onClick={handleSignOut}
                     className="flex flex-col gap-1.5 py-2 text-destructive hover:text-destructive/80 transition-colors"
                   >
@@ -140,8 +151,8 @@ export default function MobileNav() {
                   </button>
                 </>
               ) : (
-                <Link 
-                  href="/login" 
+                <Link
+                  href="/login"
                   onClick={() => setIsOpen(false)}
                   className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
                 >
@@ -149,9 +160,9 @@ export default function MobileNav() {
                   <span className="text-[11px] font-medium">Login</span>
                 </Link>
               )}
-              
-              <Link 
-                href="/cart" 
+
+              <Link
+                href="/cart"
                 onClick={() => setIsOpen(false)}
                 className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
               >
@@ -193,7 +204,7 @@ export default function MobileNav() {
             <Search className="h-5 w-5" />
           </Button>
         </Link>
-        
+
         <Link href="/cart" className="inline-flex">
           <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-secondary/80 hover:text-primary">
             <ShoppingBag className="h-5 w-5" />
