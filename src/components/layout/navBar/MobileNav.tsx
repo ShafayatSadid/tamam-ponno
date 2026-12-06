@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, ShoppingBag, User } from "lucide-react";
+import { Search, ShoppingBag, User, LogOut, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,13 +16,17 @@ import {
 import { navLinks } from "./NavMenu";
 import { CiMenuFries } from "react-icons/ci";
 import { useRouter } from "next/navigation";
+import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
 
-  // মেনু ড্রয়ার থেকে সার্চ করার ফাংশন
+  const { data: session, isPending } = authClient.useSession();
+  const isAdmin = (session?.user as { role?: string })?.role === "admin";
+
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -30,6 +34,13 @@ export default function MobileNav() {
       setIsOpen(false);
       setSearchQuery("");
     }
+  };
+
+  const handleSignOut = async () => {
+    await authClient.signOut();
+    setIsOpen(false);
+    router.push("/");
+    router.refresh();
   };
 
   return (
@@ -91,28 +102,66 @@ export default function MobileNav() {
             ))}
           </div>
 
-          {/* Bottom Icons (Profile & Cart) */}
-          <div className="p-4 border-t border-border/40 flex items-center justify-around bg-secondary/10">
-            <Link 
-              href="/login" 
-              onClick={() => setIsOpen(false)}
-              className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
-            >
-              <User className="h-5 w-5" />
-              <span className="text-[11px] font-medium">Profile</span>
-            </Link>
-            
-            <Link 
-              href="/cart" 
-              onClick={() => setIsOpen(false)}
-              className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
-            >
-              <ShoppingBag className="h-5 w-5" />
-              <span className="text-[11px] font-medium">Cart</span>
-              <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
-                0
-              </Badge>
-            </Link>
+          {/* Bottom Section (Profile & Cart & Auth) */}
+          <div className="border-t border-border/40">
+            {session?.user && (
+              <div className="px-6 py-4 bg-secondary/5 flex items-center gap-3 border-b border-border/10">
+                <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+                  {session.user.name?.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="flex flex-col truncate">
+                  <span className="text-sm font-semibold truncate">{session.user.name}</span>
+                  <span className="text-xs text-muted-foreground truncate">{session.user.email}</span>
+                </div>
+              </div>
+            )}
+
+            <div className="p-4 flex items-center justify-around">
+              {isPending ? (
+                <div className="h-10 w-16 animate-pulse bg-secondary/30 rounded-md" />
+              ) : session?.user ? (
+                <>
+                  {isAdmin && (
+                    <Link 
+                      href="/dashboard" 
+                      onClick={() => setIsOpen(false)}
+                      className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+                    >
+                      <LayoutDashboard className="h-5 w-5" />
+                      <span className="text-[11px] font-medium">Dashboard</span>
+                    </Link>
+                  )}
+                  <button 
+                    onClick={handleSignOut}
+                    className="flex flex-col gap-1.5 py-2 text-destructive hover:text-destructive/80 transition-colors"
+                  >
+                    <LogOut className="h-5 w-5" />
+                    <span className="text-[11px] font-medium">Logout</span>
+                  </button>
+                </>
+              ) : (
+                <Link 
+                  href="/login" 
+                  onClick={() => setIsOpen(false)}
+                  className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <User className="h-5 w-5" />
+                  <span className="text-[11px] font-medium">Login</span>
+                </Link>
+              )}
+              
+              <Link 
+                href="/cart" 
+                onClick={() => setIsOpen(false)}
+                className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
+              >
+                <ShoppingBag className="h-5 w-5" />
+                <span className="text-[11px] font-medium">Cart</span>
+                <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
+                  0
+                </Badge>
+              </Link>
+            </div>
           </div>
         </SheetContent>
       </Sheet>
@@ -139,7 +188,6 @@ export default function MobileNav() {
 
       {/* Right: Search & Cart Icons */}
       <div className="flex items-center gap-1 -mr-2">
-        {/* ✅ সার্চ বাটনে ক্লিক করলে Products পেজে যাবে */}
         <Link href="/products" className="inline-flex">
           <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 hover:text-primary">
             <Search className="h-5 w-5" />
