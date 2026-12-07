@@ -112,3 +112,10 @@ export async function deleteAdminProduct(id: string) {
     method: "DELETE",
   });
 }
+
+export async function createProduct(data: any) {
+  return fetchWithAuth("/products", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
