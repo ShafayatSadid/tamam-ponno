@@ -13,11 +13,11 @@ async function getCopyrightYear() {
 
 export default async function Footer() {
     const year = await getCopyrightYear();
-    
+
     return (
         <footer className="bg-primary text-primary-foreground pt-16 pb-8 w-full border-t border-primary/20">
             <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8 mb-12">
                     {/* 1. Brand Info */}
                     <div className="flex flex-col gap-6">
@@ -58,6 +58,11 @@ export default async function Footer() {
                             <li><Link href="/about" className="hover:text-accent transition-colors">About Us</Link></li>
                             <li><Link href="/contact" className="hover:text-accent transition-colors">Contact Us</Link></li>
                             <li><Link href="/blog" className="hover:text-accent transition-colors">Blog</Link></li>
+                            <li>
+                                <Link href="/write-review" className="hover:text-accent transition-colors">
+                                    Write a Review
+                                </Link>
+                            </li>
                         </ul>
                     </div>
 
@@ -98,13 +103,13 @@ export default async function Footer() {
                     <p className="text-xs text-primary-foreground/50 text-center md:text-left">
                         &copy; {year} Tamam Ponno. All rights reserved.
                     </p>
-                    
+
                     {/* Developer Credit */}
                     <div className="flex items-center gap-1 text-xs text-primary-foreground/50">
                         <span>Design & Development by</span>
-                        <a 
-                            href="https://shafayat-sadid.vercel.app" 
-                            target="_blank" 
+                        <a
+                            href="https://shafayat-sadid.vercel.app"
+                            target="_blank"
                             rel="noopener noreferrer"
                             className="text-accent hover:underline font-medium"
                         >

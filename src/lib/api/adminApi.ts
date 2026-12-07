@@ -5,7 +5,7 @@ import { Product } from "@/types/product";
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 // সাধারণ ফেচ (টোকেন ছাড়া)
-async function publicFetcher<T>(
+ export async function publicFetcher<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
@@ -211,7 +211,20 @@ export interface CustomerReview {
 }
 
 export async function getAdminReviews(): Promise<CustomerReview[]> {
-  return fetchWithAuth<CustomerReview[]>("/admin/reviews");
+  const data = await fetchWithAuth<any>("/admin/reviews");
+  
+  // যদি রেসপন্স { reviews: [...] } ফরম্যাটে আসে
+  if (data && Array.isArray(data.reviews)) {
+    return data.reviews;
+  }
+  
+  // যদি সরাসরি অ্যারে আসে
+  if (Array.isArray(data)) {
+    return data;
+  }
+  
+  // কোনো কিছু না পেলে খালি অ্যারে
+  return [];
 }
 
 export async function updateReview(id: string, data: any) {
