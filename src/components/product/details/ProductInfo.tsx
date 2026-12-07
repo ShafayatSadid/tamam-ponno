@@ -15,11 +15,16 @@ import { Minus, Plus, Ruler } from "lucide-react";
 import { Product } from "@/types/product";
 import { useRouter } from "next/navigation";
 import { TbTruckDelivery, TbTruckReturn } from "react-icons/tb";
+import { toast } from "sonner"; // ✅ টোস্ট ইমপোর্ট
+import { useCartStore } from "@/store/cartStore"; // ✅ কার্ট স্টোর ইমপোর্ট
 
 export default function ProductInfo({ product }: { product: Product }) {
   const router = useRouter();
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
+
+  // ✅ Zustand স্টোর থেকে addItem ফাংশন আনা হলো
+  const addItem = useCartStore((state) => state.addItem);
 
   const hasVariants = product.variants && product.variants.length > 0;
   const selectedVariant = hasVariants
@@ -36,20 +41,33 @@ export default function ProductInfo({ product }: { product: Product }) {
 
   const handleAddToCart = () => {
     if (hasVariants && !selectedSize) {
-      alert("অনুগ্রহ করে সাইজ নির্বাচন করুন!"); // Better Auth/Toast ব্যবহার করতে পারেন
+      toast.error("অনুগ্রহ করে সাইজ নির্বাচন করুন!");
       return;
     }
-    // TODO: Zustand cart-এ যোগ করুন
-    console.log("Added to cart:", { product, selectedSize, qty });
+
+    // ✅ কার্টে যোগ করার আসল লজিক
+    const result = addItem(product, qty, selectedSize);
+    
+    if (result.ok) {
+      toast.success("প্রোডাক্ট কার্টে যোগ হয়েছে!");
+    } else {
+      toast.error(result.message || "কার্টে যোগ করা যায়নি");
+    }
   };
 
   const handleBuyNow = () => {
     if (hasVariants && !selectedSize) {
-      alert("অনুগ্রহ করে সাইজ নির্বাচন করুন!");
+      toast.error("অনুগ্রহ করে সাইজ নির্বাচন করুন!");
       return;
     }
-    // TODO: সরাসরি চেকআউট পেজে নিয়ে যান
-    router.push("/checkout");
+
+    // ✅ কার্টে যোগ করে সরাসরি চেকআউটে নিয়ে যাওয়া
+    const result = addItem(product, qty, selectedSize);
+    if (result.ok) {
+      router.push("/checkout");
+    } else {
+      toast.error(result.message || "সমস্যা হয়েছে");
+    }
   };
 
   return (

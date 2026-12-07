@@ -22,10 +22,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { useRouter } from "next/navigation"; // usePathname বাদ দেওয়া হলো
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useNavLinks } from "./NavMenu";
+import { useCartStore } from "@/store/cartStore"; // ✅ Zustand স্টোর
+import CartDrawer from "@/components/cart/CartDrawer"; // ✅ CartDrawer ইমপোর্ট
 
 export default function DesktopHeader() {
   const router = useRouter();
@@ -33,6 +35,10 @@ export default function DesktopHeader() {
   const [searchQuery, setSearchQuery] = useState("");
   
   const { links, loading } = useNavLinks();
+
+  // ✅ কার্ট স্টেট থেকে আইটেম সংখ্যা নেওয়া
+  const cartItems = useCartStore((state) => state.items);
+  const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   const { data: session, isPending } = authClient.useSession();
   const isAdmin = (session?.user as { role?: string })?.role === "admin";
@@ -75,7 +81,7 @@ export default function DesktopHeader() {
         />
       </Link>
 
-      {/* 2. Center: Dynamic Nav Menu (শুধু হোভার ইফেক্ট) */}
+      {/* 2. Center: Dynamic Nav Menu */}
       <nav className="flex-1 flex justify-center items-center gap-8 lg:gap-10">
         {loading ? (
           <div className="flex gap-6 animate-pulse">
@@ -91,7 +97,6 @@ export default function DesktopHeader() {
               className="group text-sm capitalize tracking-wide transition-all duration-300 relative py-1 text-primary"
             >
               {link.name}
-              {/* হোভার করলে গোল্ডেন আন্ডারলাইন */}
               <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full" />
             </Link>
           ))
@@ -180,17 +185,21 @@ export default function DesktopHeader() {
           </Link>
         )}
 
-        {/* Cart */}
-        <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 relative group h-11 w-11">
-          <ShoppingBag className="h-5 w-5 group-hover:text-primary transition-colors" strokeWidth={1.5} />
-          <Badge
-            variant="default"
-            className="absolute top-0 right-0 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold border-2 border-background"
-          >
-            0
-          </Badge>
-          <span className="sr-only">Cart</span>
-        </Button>
+        {/* ✅ Cart Drawer ট্রিগার */}
+        <CartDrawer>
+          <Button variant="ghost" size="icon" className="rounded-full hover:bg-secondary/80 relative group h-11 w-11">
+            <ShoppingBag className="h-5 w-5 group-hover:text-primary transition-colors" strokeWidth={1.5} />
+            {totalItems > 0 && (
+              <Badge
+                variant="default"
+                className="absolute top-0 right-0 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-accent text-accent-foreground text-[10px] font-bold border-2 border-background"
+              >
+                {totalItems}
+              </Badge>
+            )}
+            <span className="sr-only">Cart</span>
+          </Button>
+        </CartDrawer>
       </div>
     </div>
   );

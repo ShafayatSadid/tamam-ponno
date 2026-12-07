@@ -13,19 +13,23 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useNavLinks } from "./NavMenu"; // ✅ useNavLinks ইমপোর্ট
+import { useNavLinks } from "./NavMenu";
 import { CiMenuFries } from "react-icons/ci";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
+import { useCartStore } from "@/store/cartStore"; // ✅ কার্ট স্টোর
+import CartDrawer from "@/components/cart/CartDrawer"; // ✅ CartDrawer ইমপোর্ট
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const router = useRouter();
 
-  // ✅ হুক থেকে ডাইনামিক লিংক আনা হলো
   const { links, loading } = useNavLinks();
+  
+  // ✅ কার্ট আইটেম সংখ্যা
+  const cartItems = useCartStore((state) => state.items);
+  const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   const { data: session, isPending } = authClient.useSession();
   const isAdmin = (session?.user as { role?: string })?.role === "admin";
@@ -161,17 +165,21 @@ export default function MobileNav() {
                 </Link>
               )}
 
-              <Link
-                href="/cart"
-                onClick={() => setIsOpen(false)}
-                className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
-              >
-                <ShoppingBag className="h-5 w-5" />
-                <span className="text-[11px] font-medium">Cart</span>
-                <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
-                  0
-                </Badge>
-              </Link>
+              {/* ✅ Cart Drawer মোবাইলে */}
+              <CartDrawer>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
+                >
+                  <ShoppingBag className="h-5 w-5" />
+                  <span className="text-[11px] font-medium">Cart</span>
+                  {totalItems > 0 && (
+                    <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
+                      {totalItems}
+                    </Badge>
+                  )}
+                </button>
+              </CartDrawer>
             </div>
           </div>
         </SheetContent>
@@ -205,14 +213,17 @@ export default function MobileNav() {
           </Button>
         </Link>
 
-        <Link href="/cart" className="inline-flex">
+        {/* ✅ Cart Drawer মোবাইলে (আইকনে) */}
+        <CartDrawer>
           <Button variant="ghost" size="icon" className="rounded-full relative hover:bg-secondary/80 hover:text-primary">
             <ShoppingBag className="h-5 w-5" />
-            <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background">
-              0
-            </Badge>
+            {totalItems > 0 && (
+              <Badge className="absolute top-0 right-0 h-4 w-4 p-0 flex items-center justify-center rounded-full bg-accent text-accent-foreground text-[9px] font-bold border-2 border-background">
+                {totalItems}
+              </Badge>
+            )}
           </Button>
-        </Link>
+        </CartDrawer>
       </div>
     </div>
   );

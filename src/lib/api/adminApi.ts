@@ -239,3 +239,19 @@ export async function deleteReview(id: string) {
     method: "DELETE",
   });
 }
+
+// src/lib/api/adminApi.ts-এ যোগ করুন
+export async function validateCoupon(code: string, cartTotal: number) {
+  return publicFetcher<{
+    message: string;
+    coupon: {
+      code: string;
+      discountType: string;
+      discountValue: number;
+      discountAmount: number;
+    };
+  }>("/coupons/validate", {
+    method: "POST",
+    body: JSON.stringify({ code, cartTotal }),
+  });
+}
