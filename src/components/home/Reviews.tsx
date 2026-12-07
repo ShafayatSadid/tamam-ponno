@@ -26,12 +26,28 @@ export default function Reviews() {
   useEffect(() => {
     async function fetchReviews() {
       try {
-        // আপনার API URL এখানে দিন
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reviews`);
-        if (!res.ok) throw new Error("Failed to fetch reviews");
+        // ✅ API URL এখানে চেক করুন
+        const apiUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+        console.log("Fetching reviews from:", `${apiUrl}/reviews`);
+
+        const res = await fetch(`${apiUrl}/reviews`);
+
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
         const data = await res.json();
-        setReviews(data);
+        console.log("Reviews data received:", data); // ✅ কনসোলে ডাটা দেখতে পাবেন
+
+        // ✅ ডাটা অ্যারে কিনা চেক করুন
+        if (Array.isArray(data)) {
+          setReviews(data);
+        } else {
+          console.error("Expected an array but got:", typeof data);
+          setError("Invalid data format received");
+        }
       } catch (err: any) {
+        console.error("Error fetching reviews:", err);
         setError(err.message);
       } finally {
         setLoading(false);
@@ -81,13 +97,13 @@ export default function Reviews() {
 
   // এরর বা কোনো রিভিউ না থাকলে দেখাবে না
   if (error || reviews.length === 0) {
-    return null; 
+    return null;
   }
 
   return (
     <section className="py-16 md:py-24 bg-background w-full">
       <div className="mx-auto w-full max-w-[1440px] px-4 md:px-8">
-        
+
         <div className="flex flex-col items-center justify-center mb-10 md:mb-14">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-[0.1em] text-foreground font-heading">
             What Our Customers Say
