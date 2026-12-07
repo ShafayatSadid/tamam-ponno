@@ -134,7 +134,7 @@ export default function MobileNav() {
                 <>
                   {isAdmin && (
                     <Link
-                      href="/dashboard"
+                      href="/admin"
                       onClick={() => setIsOpen(false)}
                       className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
                     >

@@ -133,7 +133,7 @@ export default function CategoryFormModal({
             <Input
               value={image}
               onChange={(e) => setImage(e.target.value)}
-              placeholder="https://..."
+              placeholder=""
               className="mt-1"
             />
           </div>

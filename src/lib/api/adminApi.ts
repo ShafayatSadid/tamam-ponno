@@ -159,3 +159,70 @@ export async function deleteCategory(id: string) {
     method: "DELETE",
   });
 }
+
+// ─────────────────────────────────────────────────────────────
+// Coupon API
+// ─────────────────────────────────────────────────────────────
+
+export interface Coupon {
+  _id: string;
+  code: string;
+  discountType: "percentage" | "fixed";
+  discountValue: number;
+  minPurchase: number;
+  expiryDate: string | null;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export async function getAdminCoupons(): Promise<Coupon[]> {
+  return fetchWithAuth<Coupon[]>("/admin/coupons");
+}
+
+export async function createCoupon(data: any) {
+  return fetchWithAuth("/admin/coupons", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateCoupon(id: string, data: any) {
+  return fetchWithAuth(`/admin/coupons/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteCoupon(id: string) {
+  return fetchWithAuth(`/admin/coupons/${id}`, {
+    method: "DELETE",
+  });
+}
+
+export interface CustomerReview {
+  _id: string;
+  name: string;
+  profession: string;
+  review: string;
+  rating: number;
+  image: string;
+  isApproved: boolean;
+  createdAt: string;
+}
+
+export async function getAdminReviews(): Promise<CustomerReview[]> {
+  return fetchWithAuth<CustomerReview[]>("/admin/reviews");
+}
+
+export async function updateReview(id: string, data: any) {
+  return fetchWithAuth(`/admin/reviews/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteReview(id: string) {
+  return fetchWithAuth(`/admin/reviews/${id}`, {
+    method: "DELETE",
+  });
+}
