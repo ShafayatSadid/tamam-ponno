@@ -7,6 +7,19 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  
+  // ✅ Cloudinary-র ছবি লোড করার অনুমতি
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "res.cloudinary.com",
+        port: "",
+        pathname: "/**",
+      },
+    ],
+  },
+
   turbopack: {
     rules: {
       "*.css": {

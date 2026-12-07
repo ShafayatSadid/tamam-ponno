@@ -119,3 +119,43 @@ export async function createProduct(data: any) {
     body: JSON.stringify(data),
   });
 }
+
+// ... আগের কোডগুলো
+
+export async function getProductById(idOrSlug: string): Promise<Product> {
+  // আপনার ব্যাকএন্ডে /products/:slug রুট আছে, তাই সেটাই ব্যবহার করুন
+  return fetchWithAuth<Product>(`/products/${idOrSlug}`); 
+}
+
+export async function updateProduct(id: string, data: any) {
+  return fetchWithAuth(`/products/${id}`, {
+    method: "PATCH", // আপনার ব্যাকএন্ডে PATCH বা PUT যেটা আছে
+    body: JSON.stringify(data),
+  });
+}
+
+
+// ─────────────────────────────────────────────────────────────
+// Category API
+// ─────────────────────────────────────────────────────────────
+import { Category } from "@/lib/api/categoryApi"; // ইমপোর্ট করুন
+
+export async function createCategory(data: any) {
+  return fetchWithAuth("/categories", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateCategory(id: string, data: any) {
+  return fetchWithAuth(`/categories/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function deleteCategory(id: string) {
+  return fetchWithAuth(`/categories/${id}`, {
+    method: "DELETE",
+  });
+}

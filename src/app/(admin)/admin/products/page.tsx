@@ -136,7 +136,7 @@ export default function AdminProductsPage() {
 
                                         {/* Actions */}
                                         <div className="flex gap-1">
-                                            <Link href={`/admin/products/edit/${product._id}`}>
+                                            <Link href={`/admin/products/edit/${product.slug}`}>
                                                 <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-primary">
                                                     <Edit className="w-4 h-4" />
                                                 </Button>
