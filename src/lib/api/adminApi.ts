@@ -1,0 +1,114 @@
+// src/lib/api/adminApi.ts
+import { authClient } from "@/lib/auth-client";
+import { Product } from "@/types/product";
+
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+
+// সাধারণ ফেচ (টোকেন ছাড়া)
+async function publicFetcher<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  const url = `${BASE_URL}${endpoint}`;
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+
+  const contentType = response.headers.get("content-type");
+  let data;
+  if (contentType && contentType.includes("application/json")) {
+    data = await response.json();
+  } else {
+    const text = await response.text();
+    throw new Error(text || `Server error: ${response.status}`);
+  }
+
+  if (!response.ok) throw new Error(data.message || "Something went wrong");
+  return data as T;
+}
+
+// ✅ অথেনটিকেটেড ফেচ (টোকেনসহ) - আপনার আগের প্রজেক্টের মতো
+async function fetchWithAuth<T>(
+  endpoint: string,
+  options: RequestInit = {}
+): Promise<T> {
+  // Better Auth থেকে টোকেন নেওয়া
+  const { data } = await authClient.token();
+  
+  if (!data?.token) {
+    throw new Error("No auth token found. Please log in as admin.");
+  }
+
+  const url = `${BASE_URL}${endpoint}`;
+  const response = await fetch(url, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${data.token}`,
+      ...options.headers,
+    },
+  });
+
+  const contentType = response.headers.get("content-type");
+  let responseData;
+  if (contentType && contentType.includes("application/json")) {
+    responseData = await response.json();
+  } else {
+    const text = await response.text();
+    throw new Error(text || `Server error: ${response.status}`);
+  }
+
+  if (!response.ok) {
+    throw new Error(responseData.message || "Request failed");
+  }
+  return responseData as T;
+}
+
+// ─────────────────────────────────────────────────────────────
+// Admin Stats Types & API
+// ─────────────────────────────────────────────────────────────
+export interface AdminStats {
+  totalOrders: number;
+  pendingOrders: number;
+  deliveredOrders: number;
+  totalProducts: number;
+  totalCategories: number;
+  totalCustomers: number;
+  totalRevenue: number;
+  pendingReviews: number;
+  lowStockProducts: Array<{
+    _id: string;
+    name: string;
+    slug: string;
+    stock: number;
+    images: string[];
+  }>;
+  recentOrders: Array<{
+    _id: string;
+    orderNumber: string;
+    customer: { name: string; phone: string };
+    total: number;
+    orderStatus: string;
+    createdAt: string;
+  }>;
+}
+
+// ✅ টোকেন আর প্যারামিটার হিসেবে পাঠাতে হবে না, ফাংশনের ভেতরেই নিবে
+export async function getAdminStats(): Promise<AdminStats> {
+  return fetchWithAuth<AdminStats>("/admin/stats");
+}
+
+export async function getAdminProducts(): Promise<Product[]> {
+  // আপনার ব্যাকএন্ডে /products রুটটাই সব প্রোডাক্ট দেয়
+  return fetchWithAuth<Product[]>("/products");
+}
+
+export async function deleteAdminProduct(id: string) {
+  return fetchWithAuth<{ message: string; deletedId: string }>(`/products/${id}`, {
+    method: "DELETE",
+  });
+}

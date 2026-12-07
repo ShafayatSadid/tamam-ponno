@@ -22,19 +22,16 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
-import { usePathname, useRouter } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { useRouter } from "next/navigation"; // usePathname বাদ দেওয়া হলো
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { useNavLinks } from "./NavMenu"; // ✅ useNavLinks ইমপোর্ট
+import { useNavLinks } from "./NavMenu";
 
 export default function DesktopHeader() {
-  const pathname = usePathname();
   const router = useRouter();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   
-  // ✅ হুক থেকে ডাইনামিক লিংক আনা হলো
   const { links, loading } = useNavLinks();
 
   const { data: session, isPending } = authClient.useSession();
@@ -78,7 +75,7 @@ export default function DesktopHeader() {
         />
       </Link>
 
-      {/* 2. Center: Dynamic Nav Menu */}
+      {/* 2. Center: Dynamic Nav Menu (শুধু হোভার ইফেক্ট) */}
       <nav className="flex-1 flex justify-center items-center gap-8 lg:gap-10">
         {loading ? (
           <div className="flex gap-6 animate-pulse">
@@ -87,27 +84,17 @@ export default function DesktopHeader() {
             ))}
           </div>
         ) : (
-          links.map((link) => {
-            const isActive = link.href.includes("?") 
-              ? pathname + "?" + link.href.split("?")[1] === pathname + (typeof window !== "undefined" ? window.location.search : "")
-              : pathname === link.href;
-
-            return (
-              <Link
-                key={link.name}
-                href={link.href}
-                className={cn(
-                  "text-sm tracking-wide transition-all duration-300 relative py-1",
-                  isActive ? "text-primary font-bold" : "text-muted-foreground hover:text-primary"
-                )}
-              >
-                {link.name}
-                {isActive && (
-                  <span className="absolute bottom-[-4px] left-0 w-full h-[2px] bg-accent rounded-full" />
-                )}
-              </Link>
-            );
-          })
+          links.map((link) => (
+            <Link
+              key={link.name}
+              href={link.href}
+              className="group text-sm capitalize tracking-wide transition-all duration-300 relative py-1 text-primary"
+            >
+              {link.name}
+              {/* হোভার করলে গোল্ডেন আন্ডারলাইন */}
+              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full" />
+            </Link>
+          ))
         )}
       </nav>
 
@@ -169,7 +156,7 @@ export default function DesktopHeader() {
                 <span>My Orders</span>
               </DropdownMenuItem>
               {isAdmin && (
-                <DropdownMenuItem onClick={() => router.push("/dashboard")} className="cursor-pointer">
+                <DropdownMenuItem onClick={() => router.push("/admin")} className="cursor-pointer">
                   <LayoutDashboard className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
                 </DropdownMenuItem>

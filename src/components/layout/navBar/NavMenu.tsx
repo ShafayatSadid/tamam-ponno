@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { getCategories, Category } from "@/lib/api/categoryApi";
+import { getCategories } from "@/lib/api/categoryApi";
 
-// ১. কাস্টম হুক (এটি API থেকে ডাটা এনে ডাইনামিক লিংক দেবে)
+// কাস্টম হুক (ডাইনামিক লিংক)
 export function useNavLinks() {
   const [links, setLinks] = useState([{ name: "Home", href: "/" }]);
   const [loading, setLoading] = useState(true);
@@ -35,9 +33,7 @@ export function useNavLinks() {
   return { links, loading };
 }
 
-// ২. NavMenu কম্পোনেন্ট
 export default function NavMenu() {
-  const pathname = usePathname();
   const { links, loading } = useNavLinks();
 
   return (
@@ -49,31 +45,17 @@ export default function NavMenu() {
           ))}
         </div>
       ) : (
-        links.map((link) => {
-          const isActive = link.href.includes("?") 
-            ? pathname + "?" + link.href.split("?")[1] === pathname + (typeof window !== "undefined" ? window.location.search : "")
-            : pathname === link.href;
-
-          return (
-            <Link
-              key={link.name}
-              href={link.href}
-              className={cn(
-                "group text-sm capitalize tracking-wide transition-all duration-300 relative py-1",
-                isActive ? "text-primary font-semibold" : "text-muted-foreground font-medium hover:text-primary"
-              )}
-            >
-              {link.name}
-              <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full" />
-              {isActive && (
-                <>
-                  <span className="absolute bottom-0 left-0 w-full h-[2px] bg-accent rounded-full" />
-                  <span className="absolute -bottom-0.5 left-0 w-full h-[1px] bg-primary/20 rounded-full" />
-                </>
-              )}
-            </Link>
-          );
-        })
+        links.map((link) => (
+          <Link
+            key={link.name}
+            href={link.href}
+            className="group text-sm capitalize tracking-wide transition-all duration-300 relative py-1 text-muted-foreground font-medium hover:text-primary"
+          >
+            {link.name}
+            {/* শুধু হোভার করলে গোল্ডেন আন্ডারলাইন আসবে */}
+            <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-accent transition-all duration-300 group-hover:w-full" />
+          </Link>
+        ))
       )}
     </div>
   );
