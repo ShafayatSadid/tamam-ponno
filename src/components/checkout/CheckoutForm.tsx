@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,23 +13,56 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { divisions } from "@/lib/bd-locations";
+import { useLocalStorage } from "@/hooks/useLocalStorage";
 
-export default function CheckoutForm({ onSubmit, submitting }: { onSubmit: (data: any) => void; submitting: boolean }) {
+const INITIAL_FORM = {
+  name: "",
+  phone: "",
+  email: "",
+  area: "",
+  fullAddress: "",
+  note: "",
+  transactionId: "",
+  lastFourDigits: "",
+};
+
+export default function CheckoutForm({ 
+  onSubmit, 
+  submitting,
+  onLocationChange 
+}: { 
+  onSubmit: (data: any) => void; 
+  submitting: boolean;
+  onLocationChange?: (division: string, district: string) => void;
+}) {
   const [paymentMethod, setPaymentMethod] = useState("COD");
   const [division, setDivision] = useState("");
   const [district, setDistrict] = useState("");
-  const [formData, setFormData] = useState({
-    name: "", phone: "", email: "", area: "", fullAddress: "",
-    transactionId: "", lastFourDigits: "", note: ""
-  });
+  const [isMounted, setIsMounted] = useState(false);
+  
+  const [formData, setFormData] = useLocalStorage("tamam_checkout_form", INITIAL_FORM);
 
-  // ✅ সিলেক্ট করা ডিভিশন অনুযায়ী জেলার লিস্ট
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   const availableDistricts = division
     ? divisions.find((d) => d.value === division)?.districts || []
     : [];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleDivisionChange = (val: string) => {
+    setDivision(val);
+    setDistrict("");
+    if (onLocationChange) onLocationChange(val, "");
+  };
+
+  const handleDistrictChange = (val: string) => {
+    setDistrict(val);
+    if (onLocationChange) onLocationChange(division, val);
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
@@ -55,6 +88,14 @@ export default function CheckoutForm({ onSubmit, submitting }: { onSubmit: (data
     };
     onSubmit(payload);
   };
+
+  if (!isMounted) {
+    return (
+      <div className="h-[600px] flex items-center justify-center">
+        <div className="animate-pulse text-muted-foreground">Loading form...</div>
+      </div>
+    );
+  }
 
   return (
     <form id="checkout-form" onSubmit={handleFormSubmit} className="space-y-8 bg-background border border-border/50 p-6 md:p-8 rounded-xl shadow-sm">
@@ -83,13 +124,9 @@ export default function CheckoutForm({ onSubmit, submitting }: { onSubmit: (data
         <h2 className="text-xl font-bold font-heading">ডেলিভারি ঠিকানা</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Division */}
           <div>
             <Label>বিভাগ *</Label>
-            <Select 
-              value={division} 
-              onValueChange={(val) => { setDivision(val); setDistrict(""); }}
-            >
+            <Select value={division} onValueChange={handleDivisionChange}>
               <SelectTrigger className="mt-1">
                 <SelectValue placeholder="বিভাগ নির্বাচন করুন" />
               </SelectTrigger>
@@ -101,14 +138,9 @@ export default function CheckoutForm({ onSubmit, submitting }: { onSubmit: (data
             </Select>
           </div>
 
-          {/* District */}
           <div>
             <Label>জেলা *</Label>
-            <Select 
-              value={district} 
-              onValueChange={setDistrict} 
-              disabled={!division}
-            >
+            <Select value={district} onValueChange={handleDistrictChange} disabled={!division}>
               <SelectTrigger className="mt-1">
                 <SelectValue placeholder={division ? "জেলা নির্বাচন করুন" : "আগে বিভাগ নির্বাচন করুন"} />
               </SelectTrigger>
@@ -152,7 +184,6 @@ export default function CheckoutForm({ onSubmit, submitting }: { onSubmit: (data
           </div>
         </RadioGroup>
 
-        {/* ম্যানুয়াল পেমেন্ট ফিল্ড */}
         {paymentMethod === "MANUAL" && (
           <div className="bg-secondary/10 p-5 rounded-lg mt-4 space-y-4 border border-border/50">
             <div className="text-sm">

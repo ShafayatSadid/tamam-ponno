@@ -7,22 +7,33 @@ import CheckoutForm from "@/components/checkout/CheckoutForm";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { createOrder } from "@/lib/api/orderApi";
-import Image from "next/image";
-import Link from "next/link";
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, clearCart } = useCartStore();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // কার্ট খালি হলে কার্ট পেজে ফেরত
+  // ✅ লোকেশন স্টেট যোগ করা হলো
+  const [location, setLocation] = useState({ division: "", district: "" });
+
   useEffect(() => {
     if (items.length === 0) router.replace("/cart");
   }, [items.length, router]);
 
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  // ডেমো ডেলিভারি চার্জ (আপাতত ফিক্সড দেখানো হচ্ছে, আসল চার্জ ব্যাকএন্ডে হবে)
-  const [deliveryCharge, setDeliveryCharge] = useState(150); // ডিফল্ট বাইরে
+  
+  // ✅ ডেলিভারি চার্জ ডাইনামিক করা হলো
+  const calculateDeliveryCharge = () => {
+    if (!location.division) return 150; // ডিফল্ট
+    
+    const isDhaka = 
+      location.division.toLowerCase() === "dhaka" || 
+      location.district.toLowerCase() === "dhaka";
+      
+    return isDhaka ? 100 : 150;
+  };
+
+  const deliveryCharge = calculateDeliveryCharge();
 
   const handleSubmit = async (formData: any) => {
     try {
@@ -45,6 +56,7 @@ export default function CheckoutPage() {
       
     } catch (error: any) {
       toast.error(error.message || "অর্ডার করতে সমস্যা হয়েছে");
+      console.error("Order error:", error);
     } finally {
       setIsSubmitting(false);
     }
@@ -55,12 +67,14 @@ export default function CheckoutPage() {
       <h1 className="text-3xl font-bold font-heading mb-8">Checkout</h1>
 
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* ফর্ম */}
         <div className="flex-1">
-          <CheckoutForm onSubmit={handleSubmit} submitting={isSubmitting} />
+          <CheckoutForm 
+            onSubmit={handleSubmit} 
+            submitting={isSubmitting} 
+            onLocationChange={(division, district) => setLocation({ division, district })}
+          />
         </div>
 
-        {/* অর্ডার সামারি */}
         <div className="w-full lg:w-[350px]">
           <div className="bg-secondary/10 border border-border/50 p-6 rounded-xl sticky top-24">
             <h2 className="text-xl font-bold mb-4">Order Summary</h2>
