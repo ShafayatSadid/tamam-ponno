@@ -29,3 +29,25 @@ export async function createOrder(data: any) {
 
   return resData;
 }
+
+
+// src/lib/api/orderApi.ts
+
+export async function trackOrder(orderNumber: string) {
+  const response = await fetch(`${BASE_URL}/orders/track/${orderNumber}`, {
+    method: "GET",
+    headers: { "Content-Type": "application/json" },
+  });
+
+  const contentType = response.headers.get("content-type");
+  let data;
+
+  if (contentType && contentType.includes("application/json")) {
+    data = await response.json();
+  } else {
+    throw new Error("সার্ভার থেকে ভুল রেসপন্স এসেছে");
+  }
+
+  if (!response.ok) throw new Error(data.message || "অর্ডার পাওয়া যায়নি");
+  return data;
+}

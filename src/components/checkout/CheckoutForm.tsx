@@ -14,8 +14,20 @@ import {
 } from "@/components/ui/select";
 import { divisions } from "@/lib/bd-locations";
 import { useLocalStorage } from "@/hooks/useLocalStorage";
+import { toast } from "sonner";
 
-const INITIAL_FORM = {
+interface CheckoutFormData {
+  name: string;
+  phone: string;
+  email: string;
+  area: string;
+  fullAddress: string;
+  note: string;
+  transactionId: string;
+  lastFourDigits: string;
+}
+
+const INITIAL_FORM: CheckoutFormData = {
   name: "",
   phone: "",
   email: "",
@@ -40,7 +52,7 @@ export default function CheckoutForm({
   const [district, setDistrict] = useState("");
   const [isMounted, setIsMounted] = useState(false);
   
-  const [formData, setFormData] = useLocalStorage("tamam_checkout_form", INITIAL_FORM);
+  const [formData, setFormData] = useLocalStorage<CheckoutFormData>("tamam_checkout_form", INITIAL_FORM);
 
   useEffect(() => {
     setIsMounted(true);
@@ -54,19 +66,56 @@ export default function CheckoutForm({
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleDivisionChange = (val: string) => {
+  const handleDivisionChange = (val: string | null) => {
+    if (!val) return;
     setDivision(val);
     setDistrict("");
     if (onLocationChange) onLocationChange(val, "");
   };
 
-  const handleDistrictChange = (val: string) => {
+  const handleDistrictChange = (val: string | null) => {
+    if (!val) return;
     setDistrict(val);
     if (onLocationChange) onLocationChange(division, val);
   };
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+
+    // ✅ কঠোর ভ্যালিডেশন
+    if (!formData.name.trim()) {
+      toast.error("অনুগ্রহ করে আপনার নাম লিখুন!");
+      return;
+    }
+    if (!formData.phone.trim()) {
+      toast.error("অনুগ্রহ করে মোবাইল নাম্বার লিখুন!");
+      return;
+    }
+    if (!division) {
+      toast.error("অনুগ্রহ করে বিভাগ নির্বাচন করুন!");
+      return;
+    }
+    if (!district) {
+      toast.error("অনুগ্রহ করে জেলা নির্বাচন করুন!");
+      return;
+    }
+    if (!formData.area.trim()) {
+      toast.error("অনুগ্রহ করে এলাকা / থানা লিখুন!");
+      return;
+    }
+    if (!formData.fullAddress.trim()) {
+      toast.error("অনুগ্রহ করে সম্পূর্ণ ঠিকানা লিখুন!");
+      return;
+    }
+
+    // ✅ ম্যানুয়াল পেমেন্ট ভ্যালিডেশন
+    if (paymentMethod === "MANUAL") {
+      if (!formData.transactionId.trim() && !formData.lastFourDigits.trim()) {
+        toast.error("বিকাশ/নগদের জন্য ট্রানজেকশন আইডি অথবা শেষ ৪ ডিজিট দিন!");
+        return;
+      }
+    }
+
     const payload = {
       customer: {
         name: formData.name,
@@ -98,7 +147,8 @@ export default function CheckoutForm({
   }
 
   return (
-    <form id="checkout-form" onSubmit={handleFormSubmit} className="space-y-8 bg-background border border-border/50 p-6 md:p-8 rounded-xl shadow-sm">
+    // ✅ noValidate যোগ করা হলো
+    <form noValidate id="checkout-form" onSubmit={handleFormSubmit} className="space-y-8 bg-background border border-border/50 p-6 md:p-8 rounded-xl shadow-sm">
       
       {/* গ্রাহকের তথ্য */}
       <div className="space-y-4">
@@ -106,11 +156,12 @@ export default function CheckoutForm({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label>নাম *</Label>
-            <Input name="name" value={formData.name} onChange={handleChange} required className="mt-1" />
+            {/* ✅ required সরানো হলো */}
+            <Input name="name" value={formData.name} onChange={handleChange} className="mt-1" />
           </div>
           <div>
             <Label>মোবাইল নাম্বার *</Label>
-            <Input name="phone" type="tel" value={formData.phone} onChange={handleChange} required className="mt-1" />
+            <Input name="phone" type="tel" value={formData.phone} onChange={handleChange} className="mt-1" />
           </div>
           <div className="md:col-span-2">
             <Label>ইমেইল (ঐচ্ছিক)</Label>
@@ -155,12 +206,12 @@ export default function CheckoutForm({
 
         <div>
           <Label>এলাকা / থানা *</Label>
-          <Input name="area" value={formData.area} onChange={handleChange} required className="mt-1" />
+          <Input name="area" value={formData.area} onChange={handleChange} className="mt-1" />
         </div>
         
         <div>
           <Label>সম্পূর্ণ ঠিকানা *</Label>
-          <Textarea name="fullAddress" value={formData.fullAddress} onChange={handleChange} required className="mt-1 min-h-[100px]" />
+          <Textarea name="fullAddress" value={formData.fullAddress} onChange={handleChange} className="mt-1 min-h-[100px]" />
         </div>
       </div>
 
