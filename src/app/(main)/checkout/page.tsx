@@ -23,14 +23,16 @@ export default function CheckoutPage() {
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   
   // ✅ ডেলিভারি চার্জ ডাইনামিক করা হলো
+    // ✅ ডেলিভারি চার্জ শুধু জেলা (District) অনুযায়ী হবে
   const calculateDeliveryCharge = () => {
-    if (!location.division) return 150; // ডিফল্ট
+    if (!location.district) return 150; // ডিফল্ট
     
-    const isDhaka = 
-      location.division.toLowerCase() === "dhaka" || 
-      location.district.toLowerCase() === "dhaka";
+    // ✅ যদি ডিস্ট্রিক্ট "Dhaka" বা "ঢাকা" হয়, তবেই ১০০ টাকা, নয়তো ১৫০ টাকা
+    const isDhakaDistrict = 
+      location.district.toLowerCase() === "dhaka" || 
+      location.district.toLowerCase() === "ঢাকা";
       
-    return isDhaka ? 100 : 150;
+    return isDhakaDistrict ? 100 : 150;
   };
 
   const deliveryCharge = calculateDeliveryCharge();

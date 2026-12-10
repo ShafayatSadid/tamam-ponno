@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { getCategories, Category } from "@/lib/api/categoryApi";
-import { deleteCategory } from "@/lib/api/adminApi";
+import { getAdminProducts, deleteCategory } from "@/lib/api/adminApi"; // ✅ প্রোডাক্ট কাউন্টের জন্য
 import { Button } from "@/components/ui/button";
 import { Plus, Edit, Trash2, Loader2 } from "lucide-react";
 import CategoryFormModal from "@/components/admin/CategoryFormModal";
@@ -19,30 +18,57 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function AdminCategoriesPage() {
   const [categories, setCategories] = useState<Category[]>([]);
+  const [productCounts, setProductCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
 
-  const loadCategories = async () => {
+  const loadData = async () => {
     try {
       setLoading(true);
-      const data = await getCategories();
-      setCategories(data);
+      // ১. ক্যাটাগরি লোড
+      const cats = await getCategories();
+      setCategories(cats);
+
+      // ২. প্রোডাক্ট লোড করে ক্যাটাগরি অনুযায়ী কাউন্ট করা
+      const products = await getAdminProducts();
+      const counts: Record<string, number> = {};
+      
+      products.forEach((p) => {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      });
+      
+      setProductCounts(counts);
     } catch (error: any) {
-      toast.error(error.message || "ক্যাটাগরি লোড করতে সমস্যা হয়েছে");
+      toast.error(error.message || "ডাটা লোড করতে সমস্যা হয়েছে");
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadCategories();
+    loadData();
   }, []);
 
-  const handleDelete = async (id: string) => {
+  const handleDelete = async (id: string, categorySlug: string) => {
+    // ফ্রন্টএন্ডেও চেক করা হলো (ব্যাকএন্ডে থাকলেও UX-এর জন্য)
+    const count = productCounts[categorySlug] || 0;
+    if (count > 0) {
+      toast.error(`এই ক্যাটাগরিতে ${count}টি প্রোডাক্ট আছে। আগে প্রোডাক্টগুলো সরান।`);
+      return;
+    }
+
     try {
       await deleteCategory(id);
       toast.success("ক্যাটাগরি ডিলিট হয়েছে");
@@ -71,7 +97,7 @@ export default function AdminCategoriesPage() {
   }
 
   return (
-    <div>
+    <div className="bg-background border border-border/50 rounded-xl p-6 shadow-sm">
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
         <div>
@@ -86,68 +112,101 @@ export default function AdminCategoriesPage() {
         </Button>
       </div>
 
-      {/* List */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {categories.map((cat) => (
-          <div
-            key={cat._id}
-            className="bg-background border border-border/60 rounded-xl p-4 flex flex-col shadow-sm"
-          >
-            <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-secondary/20 mb-4">
-              <Image
-                src={cat.image || "/images/placeholder.jpg"}
-                alt={cat.name}
-                fill
-                className="object-cover"
-              />
-            </div>
-            <div className="flex-1 flex flex-col">
-              <h3 className="font-semibold text-foreground">{cat.name}</h3>
-              <p className="text-sm text-muted-foreground">{cat.nameBn || "—"}</p>
-              <p className="text-xs text-muted-foreground mt-1">/{cat.slug}</p>
-            </div>
-            <div className="flex justify-end gap-2 mt-4 pt-4 border-t border-border/40">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-muted-foreground hover:text-primary"
-                onClick={() => openEditModal(cat)}
-              >
-                <Edit className="w-4 h-4" />
-              </Button>
-              <AlertDialog>
-                <AlertDialogTrigger
-                  render={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  }
-                />
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>আপনি কি নিশ্চিত?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      "{cat.name}" ক্যাটাগরিটি ডিলিট হয়ে যাবে। এই কাজটি ফিরিয়ে আনা যাবে না।
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>বাতিল</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() => handleDelete(cat._id)}
-                      className="bg-destructive hover:bg-destructive/90"
-                    >
-                      ডিলিট করুন
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </div>
-          </div>
-        ))}
+      {/* Table */}
+      <div className="rounded-md border">
+        <Table>
+          <TableHeader>
+            <TableRow className="bg-secondary/20 hover:bg-secondary/20">
+              <TableHead className="font-bold">Category Name (English)</TableHead>
+              <TableHead className="font-bold">Category Name (Bangla)</TableHead>
+              <TableHead className="font-bold">Slug</TableHead>
+              <TableHead className="font-bold text-center">Total Products</TableHead>
+              <TableHead className="font-bold text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {categories.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-10 text-muted-foreground">
+                  কোনো ক্যাটাগরি পাওয়া যায়নি।
+                </TableCell>
+              </TableRow>
+            ) : (
+              categories.map((cat) => {
+                const productCount = productCounts[cat.slug] || 0;
+                return (
+                  <TableRow key={cat._id}>
+                    <TableCell className="font-medium">{cat.name}</TableCell>
+                    <TableCell>{cat.nameBn || "—"}</TableCell>
+                    <TableCell className="text-muted-foreground">/{cat.slug}</TableCell>
+                    <TableCell className="text-center">
+                      <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium ${productCount > 0 ? 'bg-primary/10 text-primary' : 'bg-secondary/50 text-muted-foreground'}`}>
+                        {productCount}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-1">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-primary"
+                          onClick={() => openEditModal(cat)}
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+                        
+                        {productCount > 0 ? (
+                          // প্রোডাক্ট থাকলে ডিলিট বাটন ডিজেবল
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-muted-foreground opacity-50 cursor-not-allowed"
+                            disabled
+                            title="প্রোডাক্ট থাকায় ডিলিট করা যাবে না"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        ) : (
+                          // প্রোডাক্ট না থাকলে ডিলিট করা যাবে
+                          <AlertDialog>
+                            <AlertDialogTrigger
+                              render={
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              }
+                            />
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>আপনি কি নিশ্চিত?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  "{cat.name}" ক্যাটাগরিটি ডিলিট হয়ে যাবে। এই কাজটি ফিরিয়ে আনা যাবে না।
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>বাতিল</AlertDialogCancel>
+                                <AlertDialogAction
+                                  onClick={() => handleDelete(cat._id, cat.slug)}
+                                  className="bg-destructive hover:bg-destructive/90"
+                                >
+                                  ডিলিট করুন
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
       </div>
 
       {/* Modal */}
@@ -155,7 +214,7 @@ export default function AdminCategoriesPage() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         category={editingCategory}
-        onSuccess={loadCategories}
+        onSuccess={loadData}
       />
     </div>
   );

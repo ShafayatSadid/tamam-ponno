@@ -255,3 +255,79 @@ export async function validateCoupon(code: string, cartTotal: number) {
     body: JSON.stringify({ code, cartTotal }),
   });
 }
+
+
+// ─────────────────────────────────────────────────────────────
+// Order Management API
+// ─────────────────────────────────────────────────────────────
+
+export interface OrderItem {
+  productId: string;
+  slug: string;
+  name: string;
+  variant: { size: string; label: string } | null;
+  price: number;
+  qty: number;
+  lineTotal: number;
+  image: string;
+}
+
+export interface Order {
+  _id: string;
+  orderNumber: string;
+  user: string | null;
+  customer: {
+    name: string;
+    phone: string;
+    email: string | null;
+    address: {
+      division: string;
+      district: string;
+      area: string;
+      fullAddress: string;
+    };
+  };
+  items: OrderItem[];
+  subtotal: number;
+  deliveryCharge: number;
+  discount: number;
+  couponCode: string | null;
+  total: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  paymentInfo: { transactionId: string; lastFourDigits: string } | null;
+  orderStatus: string;
+  adminNote: string;
+  steadfast: {
+    consignmentId: string | null;
+    trackingCode: string | null;
+    sentAt: string | null;
+  };
+  emailSent?: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function getAdminOrders(): Promise<Order[]> {
+  // ব্যাকএন্ড থেকে পেজিনেশন ছাড়া সব অর্ডার আনছি
+  const data = await fetchWithAuth<{ orders: Order[]; total: number }>("/orders");
+  // ব্যাকএন্ড রেসপন্স ফরম্যাট অনুযায়ী ডাটা রিটার্ন
+  return data.orders || (data as any);
+}
+
+export async function getOrderById(id: string): Promise<Order> {
+  return fetchWithAuth<Order>(`/orders/${id}`);
+}
+
+export async function updateOrderStatus(id: string, data: any) {
+  return fetchWithAuth(`/orders/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function sendOrderToSteadfast(id: string) {
+  return fetchWithAuth(`/orders/${id}/send-steadfast`, {
+    method: "POST",
+  });
+}

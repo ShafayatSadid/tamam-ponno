@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Trash2, ArrowRight, Loader2 } from "lucide-react";
+import { Trash2, ArrowRight, Loader2, ShoppingBag } from "lucide-react"; // ✅ ShoppingBag আইকন
 import { useState } from "react";
 import { toast } from "sonner";
 import { validateCoupon } from "@/lib/api/adminApi";
@@ -46,13 +46,39 @@ export default function CartPage() {
   const discountAmount = appliedCoupon ? appliedCoupon.discountAmount : 0;
   const finalTotal = subtotal - discountAmount;
 
+  // ✅ নতুন এবং সুন্দর Empty State ডিজাইন
   if (items.length === 0) {
     return (
-      <div className="container mx-auto px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold mb-4">আপনার কার্ট খালি</h1>
-        <Link href="/products">
-          <Button className="rounded-full">কেনাকাটা শুরু করুন</Button>
-        </Link>
+      <div className="container mx-auto px-4 py-16 md:py-24 min-h-[70vh] flex items-center justify-center">
+        <div className="max-w-md w-full text-center space-y-6">
+          {/* আইকন */}
+          <div className="relative w-32 h-32 mx-auto">
+            <div className="absolute inset-0 bg-primary/5 rounded-full animate-pulse" />
+            <div className="relative flex items-center justify-center w-full h-full bg-background border border-border/50 rounded-full shadow-sm">
+              <ShoppingBag className="w-14 h-14 text-muted-foreground/60" strokeWidth={1.5} />
+            </div>
+          </div>
+
+          {/* টেক্সট */}
+          <div className="space-y-2">
+            <h1 className="text-2xl md:text-3xl font-bold font-heading text-foreground">
+              আপনার কার্ট খালি
+            </h1>
+            <p className="text-muted-foreground font-bangla text-sm md:text-base">
+              এখনো কোনো পণ্য যোগ করেননি। আমাদের নতুন কালেকশন থেকে আপনার পছন্দের পণ্য বেছে নিন।
+            </p>
+          </div>
+
+          {/* বাটন */}
+          <div className="pt-4">
+            <Link href="/products">
+              <Button className="h-12 px-8 rounded-full text-base font-bold bg-primary hover:bg-primary/90 text-primary-foreground shadow-lg transition-all hover:scale-105 gap-2">
+                কেনাকাটা শুরু করুন
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }

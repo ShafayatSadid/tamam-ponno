@@ -106,7 +106,7 @@ export default function Reviews() {
 
         <div className="flex flex-col items-center justify-center mb-10 md:mb-14">
           <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold uppercase tracking-[0.1em] text-foreground font-heading">
-            What Our Customers Say
+            Our Customers Say
           </h2>
           <div className="w-16 h-[2px] bg-accent mt-4 rounded-full" />
         </div>
