@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, ShoppingBag, User, LogOut, LayoutDashboard } from "lucide-react";
+import { Search, ShoppingBag, User, LogOut, LayoutDashboard, MapPin } from "lucide-react"; // ✅ MapPin আইকন
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -17,8 +17,8 @@ import { useNavLinks } from "./NavMenu";
 import { CiMenuFries } from "react-icons/ci";
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { useCartStore } from "@/store/cartStore"; // ✅ কার্ট স্টোর
-import CartDrawer from "@/components/cart/CartDrawer"; // ✅ CartDrawer ইমপোর্ট
+import { useCartStore } from "@/store/cartStore";
+import CartDrawer from "@/components/cart/CartDrawer";
 
 export default function MobileNav() {
   const [isOpen, setIsOpen] = useState(false);
@@ -27,7 +27,6 @@ export default function MobileNav() {
 
   const { links, loading } = useNavLinks();
   
-  // ✅ কার্ট আইটেম সংখ্যা
   const cartItems = useCartStore((state) => state.items);
   const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
@@ -131,55 +130,69 @@ export default function MobileNav() {
               </div>
             )}
 
-            <div className="p-4 flex items-center justify-around">
-              {isPending ? (
-                <div className="h-10 w-16 animate-pulse bg-secondary/30 rounded-md" />
-              ) : session?.user ? (
-                <>
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setIsOpen(false)}
-                      className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
-                    >
-                      <LayoutDashboard className="h-5 w-5" />
-                      <span className="text-[11px] font-medium">Dashboard</span>
-                    </Link>
-                  )}
-                  <button
-                    onClick={handleSignOut}
-                    className="flex flex-col gap-1.5 py-2 text-destructive hover:text-destructive/80 transition-colors"
-                  >
-                    <LogOut className="h-5 w-5" />
-                    <span className="text-[11px] font-medium">Logout</span>
-                  </button>
-                </>
-              ) : (
+            <div className="p-4 flex flex-col gap-2">
+              {/* ✅ Track Order লিংক (লগইন থাকলে) */}
+              {session?.user && (
                 <Link
-                  href="/login"
+                  href="/track-order"
                   onClick={() => setIsOpen(false)}
-                  className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+                  className="flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground hover:text-primary hover:bg-secondary/50 rounded-lg transition-colors"
                 >
-                  <User className="h-5 w-5" />
-                  <span className="text-[11px] font-medium">Login</span>
+                  <MapPin className="h-4 w-4" />
+                  Track Order
                 </Link>
               )}
 
-              {/* ✅ Cart Drawer মোবাইলে */}
-              <CartDrawer>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
-                >
-                  <ShoppingBag className="h-5 w-5" />
-                  <span className="text-[11px] font-medium">Cart</span>
-                  {totalItems > 0 && (
-                    <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
-                      {totalItems}
-                    </Badge>
-                  )}
-                </button>
-              </CartDrawer>
+              <div className="flex items-center justify-around mt-2">
+                {isPending ? (
+                  <div className="h-10 w-16 animate-pulse bg-secondary/30 rounded-md" />
+                ) : session?.user ? (
+                  <>
+                    {isAdmin && (
+                      <Link
+                        href="/admin"
+                        onClick={() => setIsOpen(false)}
+                        className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+                      >
+                        <LayoutDashboard className="h-5 w-5" />
+                        <span className="text-[11px] font-medium">Dashboard</span>
+                      </Link>
+                    )}
+                    <button
+                      onClick={handleSignOut}
+                      className="flex flex-col gap-1.5 py-2 text-destructive hover:text-destructive/80 transition-colors"
+                    >
+                      <LogOut className="h-5 w-5" />
+                      <span className="text-[11px] font-medium">Logout</span>
+                    </button>
+                  </>
+                ) : (
+                  <Link
+                    href="/login"
+                    onClick={() => setIsOpen(false)}
+                    className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors"
+                  >
+                    <User className="h-5 w-5" />
+                    <span className="text-[11px] font-medium">Login</span>
+                  </Link>
+                )}
+
+                {/* ✅ Cart Drawer মোবাইলে */}
+                <CartDrawer>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    className="flex flex-col gap-1.5 py-2 text-muted-foreground hover:text-primary transition-colors relative"
+                  >
+                    <ShoppingBag className="h-5 w-5" />
+                    <span className="text-[11px] font-medium">Cart</span>
+                    {totalItems > 0 && (
+                      <Badge className="absolute top-0 right-2 h-4 w-4 p-0 flex items-center justify-center bg-accent text-accent-foreground text-[9px] font-bold">
+                        {totalItems}
+                      </Badge>
+                    )}
+                  </button>
+                </CartDrawer>
+              </div>
             </div>
           </div>
         </SheetContent>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Search, User, ShoppingBag, LogOut, LayoutDashboard, Package } from "lucide-react";
+import { Search, User, ShoppingBag, LogOut, LayoutDashboard, MapPin } from "lucide-react"; // ✅ MapPin আইকন
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -26,8 +26,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useNavLinks } from "./NavMenu";
-import { useCartStore } from "@/store/cartStore"; // ✅ Zustand স্টোর
-import CartDrawer from "@/components/cart/CartDrawer"; // ✅ CartDrawer ইমপোর্ট
+import { useCartStore } from "@/store/cartStore";
+import CartDrawer from "@/components/cart/CartDrawer";
 
 export default function DesktopHeader() {
   const router = useRouter();
@@ -36,7 +36,6 @@ export default function DesktopHeader() {
   
   const { links, loading } = useNavLinks();
 
-  // ✅ কার্ট স্টেট থেকে আইটেম সংখ্যা নেওয়া
   const cartItems = useCartStore((state) => state.items);
   const totalItems = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
@@ -156,9 +155,10 @@ export default function DesktopHeader() {
                 </DropdownMenuLabel>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => router.push("/orders")} className="cursor-pointer">
-                <Package className="mr-2 h-4 w-4" />
-                <span>My Orders</span>
+              {/* ✅ My Orders এর বদলে Track Order */}
+              <DropdownMenuItem onClick={() => router.push("/track-order")} className="cursor-pointer">
+                <MapPin className="mr-2 h-4 w-4" />
+                <span>Track Order</span>
               </DropdownMenuItem>
               {isAdmin && (
                 <DropdownMenuItem onClick={() => router.push("/admin")} className="cursor-pointer">

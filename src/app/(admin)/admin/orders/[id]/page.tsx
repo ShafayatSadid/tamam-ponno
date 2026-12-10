@@ -53,12 +53,14 @@ export default function AdminOrderDetailsPage() {
     if (id) loadOrder();
   }, [id]);
 
-  const handleStatusUpdate = async (newStatus: string) => {
+  // ✅ handleStatusUpdate ফাংশনটি এভাবে আপডেট করুন
+  const handleStatusUpdate = async (newStatus: string | null) => {
+    if (!newStatus) return; // null হলে কিছু করবে না
     try {
       setIsUpdating(true);
       await updateOrderStatus(id, { orderStatus: newStatus });
       toast.success("অর্ডার স্ট্যাটাস আপডেট হয়েছে");
-      loadOrder(); // রিফ্রেশ
+      loadOrder();
     } catch (error: any) {
       toast.error(error.message || "স্ট্যাটাস আপডেট করা যায়নি");
     } finally {
@@ -136,7 +138,7 @@ export default function AdminOrderDetailsPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Left Side - Order Items & Customer */}
         <div className="lg:col-span-2 space-y-6">
-          
+
           {/* Items */}
           <div className="bg-background border border-border/50 rounded-xl p-6">
             <h2 className="text-lg font-bold mb-4 flex items-center gap-2">
@@ -212,7 +214,7 @@ export default function AdminOrderDetailsPage() {
                   {order.paymentStatus}
                 </Badge>
               </div>
-              
+
               {/* Manual Payment Info */}
               {order.paymentMethod === "MANUAL" && order.paymentInfo && (
                 <div className="bg-secondary/10 p-3 rounded-md mt-2 space-y-2">

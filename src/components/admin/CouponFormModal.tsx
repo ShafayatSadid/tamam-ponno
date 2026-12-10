@@ -111,13 +111,16 @@ export default function CouponFormModal({
               required
             />
           </div>
-          
+
           <div className="grid grid-cols-2 gap-4">
             <div>
               <Label>ডিসকাউন্ট টাইপ</Label>
-              <Select 
-                value={discountType} 
-                onValueChange={(val: "percentage" | "fixed") => setDiscountType(val)}
+
+              <Select
+                value={discountType}
+                onValueChange={(val) => {
+                  if (val) setDiscountType(val as "percentage" | "fixed");
+                }}
               >
                 <SelectTrigger className="mt-1">
                   <SelectValue placeholder="টাইপ" />

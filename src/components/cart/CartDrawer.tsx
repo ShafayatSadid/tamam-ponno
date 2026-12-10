@@ -14,13 +14,16 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
-export default function CartDrawer() {
+export default function CartDrawer({ children }: { children?: React.ReactNode }) {
   const { items, updateQty, removeItem } = useCartStore();
   const subtotal = items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
+  // ✅ যদি children থাকে (যেমন কাস্টম বাটন), তবে সেটার ওপর ক্লিক করলে ড্রয়ার খুলবে
+  // কিন্তু children-কে সরাসরি SheetTrigger-এর ভেতরে না রেখে, বাইরে রাখব।
+  
   return (
     <Sheet>
-      {/* ✅ asChild বাদ দেওয়া হলো */}
+      {/* ✅ এখানে children-কে SheetTrigger-এর ভেতরে রাখা হলো না */}
       <SheetTrigger className="relative inline-flex items-center justify-center rounded-full hover:bg-secondary/80 h-11 w-11">
         <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
         {items.length > 0 && (
@@ -30,7 +33,6 @@ export default function CartDrawer() {
         )}
       </SheetTrigger>
       
-      {/* ✅ showCloseButton={false} দিয়ে ডিফল্ট ক্রস বাটন বন্ধ করা হলো */}
       <SheetContent className="w-[350px] sm:w-[400px] flex flex-col p-0" showCloseButton={false}>
         <SheetHeader className="p-4 border-b flex flex-row items-center justify-between space-y-0">
           <SheetTitle className="flex items-center gap-2">
@@ -38,7 +40,6 @@ export default function CartDrawer() {
             <span className="text-sm text-muted-foreground font-normal">({items.length} items)</span>
           </SheetTitle>
           
-          {/* ✅ ম্যানুয়ালি ক্লোজ বাটন যোগ করা হলো */}
           <SheetTrigger className="p-2 rounded-full hover:bg-secondary/80 text-muted-foreground transition-colors">
             <X className="w-5 h-5" />
           </SheetTrigger>

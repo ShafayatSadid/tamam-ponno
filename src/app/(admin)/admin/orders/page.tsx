@@ -46,8 +46,8 @@ export default function AdminOrdersPage() {
     loadOrders();
   }, []);
 
-  const filteredOrders = filterStatus === "all" 
-    ? orders 
+  const filteredOrders = filterStatus === "all"
+    ? orders
     : orders.filter((o) => o.orderStatus === filterStatus);
 
   if (loading) {
@@ -68,9 +68,13 @@ export default function AdminOrdersPage() {
             মোট {orders.length}টি অর্ডার
           </p>
         </div>
-        
+
         {/* Filter */}
-        <Select value={filterStatus} onValueChange={setFilterStatus}>
+        <Select
+          value={filterStatus}
+          onValueChange={(val) => setFilterStatus(val || "all")}
+        >
+
           <SelectTrigger className="w-[180px]">
             <SelectValue placeholder="Filter by Status" />
           </SelectTrigger>
